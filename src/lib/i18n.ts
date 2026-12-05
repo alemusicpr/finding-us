@@ -59,6 +59,10 @@ type Copy = {
   installOk: string;
   pickRevealed: string;
   selectedCard: (name: string) => string;
+  startOver: string;
+  restartPart: string;
+  restartAll: string;
+  cancel: string;
 };
 
 const es: Copy = {
@@ -98,6 +102,10 @@ const es: Copy = {
   installOk: "Entendido",
   pickRevealed: "Primero escoge una tarjeta descubierta",
   selectedCard: (name) => `${name}, seleccionada`,
+  startOver: "Empezar de nuevo",
+  restartPart: "Reiniciar esta parte",
+  restartAll: "Empezar todo de nuevo",
+  cancel: "Cancelar",
 };
 
 const en: Copy = {
@@ -137,6 +145,10 @@ const en: Copy = {
   installOk: "Got it",
   pickRevealed: "First pick a revealed card",
   selectedCard: (name) => `${name}, selected`,
+  startOver: "Start over",
+  restartPart: "Restart this part",
+  restartAll: "Start the whole game over",
+  cancel: "Cancel",
 };
 
 export function copy(lang: Lang): Copy {

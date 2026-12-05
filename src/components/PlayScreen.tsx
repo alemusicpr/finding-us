@@ -9,7 +9,7 @@ import type { Lang } from "@/lib/i18n";
 import { copy } from "@/lib/i18n";
 import { fillMessage, messagePool, poolKind, type PoolKind } from "@/lib/messages";
 import { formatTime, isBetter, loadBests, saveBest, type Best } from "@/lib/players";
-import { completePart, resolveRun, searchRun, selectRun, startNextPart, totals, type RunState } from "@/lib/run";
+import { completePart, resolveRun, restartCurrentPart, searchRun, selectRun, startNextPart, totals, type RunState } from "@/lib/run";
 import { Card } from "./Card";
 import { LangToggle } from "./LangToggle";
 import { Logo } from "./Logo";
@@ -42,6 +42,7 @@ type Props = {
   onRun: (run: RunState) => void;
   onAgain: () => void;
   onChangePlayer: () => void;
+  onRestartAll: () => void;
 };
 
 function buzz(ms: number) {
@@ -52,7 +53,7 @@ function buzz(ms: number) {
   }
 }
 
-export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, onChangePlayer }: Props) {
+export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, onChangePlayer, onRestartAll }: Props) {
   const [run, dispatch] = useReducer(reducer, initialRun);
   const [celebration, setCelebration] = useState<{ character: Character; index: number; kind: PoolKind } | null>(null);
   const [elapsed, setElapsed] = useState(initialRun.elapsedMs);
@@ -76,6 +77,7 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
   runRef.current = run;
   const [hint, setHint] = useState<{ id: string; pick: HintPick } | null>(null);
   const [prompt, setPrompt] = useState(false);
+  const [confirmRestart, setConfirmRestart] = useState(false);
 
   function readElapsed(): number {
     if (frozenRef.current != null) return frozenRef.current;
@@ -236,7 +238,7 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
     }
   }, [run, player.id]);
 
-  function goNext() {
+  function resetClock() {
     frozenRef.current = null;
     pausedRef.current = 0;
     pauseBegan.current = null;
@@ -246,7 +248,17 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
     setHint(null);
     lastHintId.current = null;
     misses.current = 0;
+  }
+
+  function goNext() {
+    resetClock();
     dispatch({ type: "replace", run: startNextPart(runRef.current, mulberry32(randomSeed())) });
+  }
+
+  function restartPart() {
+    resetClock();
+    setConfirmRestart(false);
+    dispatch({ type: "replace", run: restartCurrentPart(runRef.current, mulberry32(randomSeed())) });
   }
 
   const text = copy(lang);
@@ -275,17 +287,23 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
 
       <div className="play-top safe-top">
         <Logo size="hud" />
-        <p className="part-label">{text.partOf(showingPart)}</p>
-        <div className="part-dots" aria-hidden="true">
-          {[0, 1, 2].map((index) => {
-            const mark =
-              index < run.partIndex || (index === run.partIndex && run.phase !== "play")
-                ? "done"
-                : index === run.partIndex
-                  ? "now"
-                  : "";
-            return <i key={index} className={mark} />;
-          })}
+        <div className="part-row">
+          <p className="part-label">{text.partOf(showingPart)}</p>
+          <div className="part-dots" aria-hidden="true">
+            {[0, 1, 2].map((index) => {
+              const mark =
+                index < run.partIndex || (index === run.partIndex && run.phase !== "play")
+                  ? "done"
+                  : index === run.partIndex
+                    ? "now"
+                    : "";
+              return <i key={index} className={mark} />;
+            })}
+          </div>
+          <button type="button" className="restart-pill" onClick={() => setConfirmRestart(true)}>
+            <span aria-hidden="true">↻</span>
+            {text.startOver}
+          </button>
         </div>
       </div>
 
@@ -373,6 +391,22 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
             <p className="result-stat">{formatTime(run.elapsedMs)}</p>
             <button type="button" className="again" onClick={goNext}>
               {text.nextPart}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {confirmRestart ? (
+        <div className="confirm-layer">
+          <div className="confirm-sheet" role="dialog" aria-label={text.startOver}>
+            <button type="button" className="again" onClick={restartPart}>
+              {text.restartPart}
+            </button>
+            <button type="button" className="change" onClick={onRestartAll}>
+              {text.restartAll}
+            </button>
+            <button type="button" className="text-button confirm-cancel" onClick={() => setConfirmRestart(false)}>
+              {text.cancel}
             </button>
           </div>
         </div>

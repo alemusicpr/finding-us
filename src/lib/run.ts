@@ -154,6 +154,31 @@ export function completePart(run: RunState, ms: number): RunState {
   };
 }
 
+/** Reshuffle the part on screen. Earlier parts' moves and time stay. */
+export function restartCurrentPart(run: RunState, rng: () => number): RunState {
+  const ids = run.parts[run.partIndex];
+  if (!ids) return run;
+  const game = createGame(
+    ids.map((id) => getCharacter(id)),
+    rng,
+  );
+  return {
+    ...run,
+    phase: "play",
+    tiles: game.tiles,
+    revealed: game.revealed,
+    selected: null,
+    peek: null,
+    matched: game.matched,
+    moves: 0,
+    elapsedMs: 0,
+    lastMatchId: null,
+    locked: false,
+    mismatchId: 0,
+    promptId: 0,
+  };
+}
+
 export function startNextPart(run: RunState, rng: () => number): RunState {
   if (run.phase !== "between") return run;
   const nextIndex = run.partIndex + 1;

@@ -110,6 +110,13 @@ export function Game() {
             setPlaying(false);
             setScreen("pick");
           }}
+          onRestartAll={() => {
+            if (playerId) clearRun(playerId);
+            setRun(null);
+            setResumePart(null);
+            setPlaying(false);
+            setScreen("pick");
+          }}
         />
       )}
       <Pwa lang={lang} />

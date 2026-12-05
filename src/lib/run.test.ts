@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { characters } from "../data/characters";
 import { boardLayout, mulberry32 } from "./game";
-import { completePart, createRun, dealParts, parseRun, searchRun, selectRun, startNextPart } from "./run";
+import { completePart, createRun, dealParts, parseRun, restartCurrentPart, searchRun, selectRun, startNextPart } from "./run";
 
 const PETS = ["mickey", "coco", "max", "bella", "cookie"];
 
@@ -72,6 +72,21 @@ describe("a three-part run", () => {
     assert.equal(run.moves, 0);
     assert.equal(run.finishedMoves > 0, true);
     for (const tile of run.tiles) assert.equal(first.has(tile.characterId), false);
+  });
+
+  it("reshuffles only the current part", () => {
+    let run = createRun("ale", characters, mulberry32(3));
+    run = { ...run, moves: 4, elapsedMs: 8000, partIndex: 1, finishedMoves: 11, finishedMs: 20000, phase: "play" };
+    const before = run.tiles.map((tile) => tile.key).join(",");
+    const again = restartCurrentPart(run, mulberry32(99));
+    assert.equal(again.partIndex, 1);
+    assert.equal(again.finishedMoves, 11);
+    assert.equal(again.finishedMs, 20000);
+    assert.equal(again.moves, 0);
+    assert.equal(again.elapsedMs, 0);
+    assert.deepEqual(again.parts, run.parts);
+    assert.notEqual(again.tiles.map((tile) => tile.key).join(","), before);
+    assert.equal(again.revealed.filter(Boolean).length, again.parts[1]!.length);
   });
 
   it("round-trips a saved run", () => {
