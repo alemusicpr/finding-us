@@ -34,7 +34,9 @@ export function Card({ character, faceUp, matched, tilt, disabled, lang, onFlip 
     >
       <span className={`inner${matched ? " matched" : ""}`}>
         <span className="face back" aria-hidden="true">
-          ?
+          <span className="ribbon ribbon-v" />
+          <span className="ribbon ribbon-h" />
+          <span className="bow" />
         </span>
         <span className="face front">
           <span className="clip">

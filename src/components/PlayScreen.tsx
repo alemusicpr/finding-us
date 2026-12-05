@@ -4,7 +4,6 @@ import { useEffect, useReducer, useRef, useState, type CSSProperties } from "rea
 import { getCharacter, type Character } from "@/data/characters";
 import { Avatar } from "./Avatar";
 import {
-  TILTS,
   createGame,
   flip,
   mulberry32,
@@ -246,7 +245,7 @@ export function PlayScreen({ lang, onLang, player, mode, seed, onAgain, onChange
                           character={getCharacter(tile.characterId)}
                           faceUp={faceUp}
                           matched={state.matched[index] ?? false}
-                          tilt={TILTS[index % TILTS.length] ?? 0}
+                          tilt={0}
                           lang={lang}
                           disabled={state.locked || state.over || faceUp}
                           onFlip={() => dispatch({ type: "flip", index })}
@@ -262,8 +261,13 @@ export function PlayScreen({ lang, onLang, player, mode, seed, onAgain, onChange
       </div>
       {hint && !celebration ? (
         <aside className="hint" aria-live="polite">
-          <Avatar character={getCharacter(hint.id)} className="hint-avatar" />
-          <p className="hint-bubble">{hintText(lang, hint.pick)}</p>
+          <div className="hint-who">
+            <Avatar character={getCharacter(hint.id)} className="hint-avatar" />
+            <span className="hint-name">{getCharacter(hint.id).name}</span>
+          </div>
+          <p className="hint-bubble">
+            <strong>{getCharacter(hint.id).name}:</strong> {hintText(lang, hint.pick)}
+          </p>
         </aside>
       ) : null}
       </div>
