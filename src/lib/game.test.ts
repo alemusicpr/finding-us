@@ -6,7 +6,6 @@ import {
   createGame,
   flip,
   mulberry32,
-  outcome,
   pickRoster,
   resolveMismatch,
   rowPattern,
@@ -28,7 +27,7 @@ describe("createGame", () => {
     const a = createGame("todos", mulberry32(7));
     const b = createGame("todos", mulberry32(7));
     assert.deepEqual(a.tiles, b.tiles);
-    assert.equal(a.turn, b.turn);
+    assert.equal(a.moves, 0);
   });
 
   it("deals 8 random pairs for Rápido and at most 18 for Todos", () => {
@@ -93,7 +92,7 @@ describe("createGame", () => {
 });
 
 describe("flip", () => {
-  it("scores a match, keeps the turn, and ends the game when the board is clear", () => {
+  it("counts one move per pair and ends when the board is clear", () => {
     let state = createGame("rapido", mulberry32(4));
     const groups = new Map<string, number[]>();
     state.tiles.forEach((tile, index) => {
@@ -102,34 +101,34 @@ describe("flip", () => {
       groups.set(tile.characterId, list);
     });
 
-    const starter = state.turn;
+    let attempts = 0;
     for (const indexes of groups.values()) {
       state = flip(state, indexes[0]!);
+      assert.equal(state.moves, attempts);
       state = flip(state, indexes[1]!);
-      assert.equal(state.turn, starter);
+      attempts += 1;
+      assert.equal(state.moves, attempts);
       assert.equal(state.locked, false);
     }
 
     assert.equal(state.over, true);
-    assert.equal(state.scores[starter], 8);
-    assert.equal(state.scores[starter === 0 ? 1 : 0], 0);
-    assert.equal(outcome(state), starter);
+    assert.equal(state.moves, 8);
   });
 
-  it("hides a mismatch and passes the turn", () => {
+  it("hides a mismatch and counts it as a move", () => {
     let state = createGame("rapido", mulberry32(5));
-    const turn = state.turn;
     const second = state.tiles.findIndex((tile, index) => index > 0 && tile.characterId !== state.tiles[0]!.characterId);
     state = flip(state, 0);
     assert.deepEqual(state.open, [0]);
+    assert.equal(state.moves, 0);
     state = flip(state, second);
     assert.equal(state.locked, true);
+    assert.equal(state.moves, 1);
     assert.equal(flip(state, 3), state);
     state = resolveMismatch(state);
     assert.deepEqual(state.open, []);
     assert.equal(state.locked, false);
-    assert.equal(state.turn, turn === 0 ? 1 : 0);
-    assert.deepEqual(state.scores, [0, 0]);
+    assert.equal(state.moves, 1);
   });
 
   it("ignores a second tap on the same card and a tap on a matched card", () => {

@@ -9,20 +9,16 @@ export type Tile = {
 
 export type GameState = {
   tiles: Tile[];
-  /** Indices face up this turn and not yet matched. Length 0, 1, or 2. */
+  /** Indices face up and not yet matched. Length 0, 1, or 2. */
   open: number[];
   matched: boolean[];
-  /** Player who found the pair, or -1. */
-  owner: number[];
-  scores: [number, number];
-  turn: 0 | 1;
+  /** Pair attempts. Turning a second card counts as one move. */
+  moves: number;
   locked: boolean;
   over: boolean;
   /** Bumps every time a mismatch starts, so the flip-back timer can key off it. */
   mismatchId: number;
 };
-
-export type Outcome = "play" | "tie" | 0 | 1;
 
 /** Rows of at most 4. A short final row is balanced with the one above it. */
 export function rowPattern(cardCount: number): number[] {
@@ -127,9 +123,7 @@ export function createGame(
     tiles,
     open: [],
     matched: Array.from({ length: n }, () => false),
-    owner: Array.from({ length: n }, () => -1),
-    scores: [0, 0],
-    turn: rng() < 0.5 ? 0 : 1,
+    moves: 0,
     locked: false,
     over: false,
     mismatchId: 0,
@@ -148,37 +142,22 @@ export function flip(state: GameState, index: number): GameState {
   }
 
   const [first, second] = open as [number, number];
+  const moves = state.moves + 1;
   const same = state.tiles[first]!.characterId === state.tiles[second]!.characterId;
   if (!same) {
-    return { ...state, open, locked: true, mismatchId: state.mismatchId + 1 };
+    return { ...state, open, moves, locked: true, mismatchId: state.mismatchId + 1 };
   }
 
   const matched = state.matched.slice();
-  const owner = state.owner.slice();
   matched[first] = true;
   matched[second] = true;
-  owner[first] = state.turn;
-  owner[second] = state.turn;
-  const scores: [number, number] = [state.scores[0], state.scores[1]];
-  scores[state.turn] += 1;
   const over = matched.every(Boolean);
-  return { ...state, open: [], matched, owner, scores, over, locked: false };
+  return { ...state, open: [], matched, moves, over, locked: false };
 }
 
 export function resolveMismatch(state: GameState): GameState {
   if (!state.locked) return state;
-  return {
-    ...state,
-    open: [],
-    locked: false,
-    turn: state.turn === 0 ? 1 : 0,
-  };
-}
-
-export function outcome(state: GameState): Outcome {
-  if (!state.over) return "play";
-  if (state.scores[0] === state.scores[1]) return "tie";
-  return state.scores[0] > state.scores[1] ? 0 : 1;
+  return { ...state, open: [], locked: false };
 }
 
 /** Stable, slight rotations so the board feels hand-laid without shifting on re-render. */

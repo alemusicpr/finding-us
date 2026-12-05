@@ -1,17 +1,17 @@
 # Finding Us
 
-A two-player memory game for one phone lying flat on the table. One person sits at each end. The top player's name, score, and “Tu turno” are rotated so both people read their own side right side up.
+A one-player memory game. You pick which family member you are, then clear the board in as few moves and as little time as you can.
 
 The interface is in Spanish. The title stays **Finding Us**. There is no account and no server: a game is just this site, opened from a phone.
 
 ## Play
 
-1. Each person picks who they are from the family. The top end of the phone is rotated, and the two players have to choose different people. Pink is the bottom end and cyan is the top end. The browser remembers the last picks, so the next game is one tap on **Jugar** (and **Otra vez** during a match).
+1. Open the site and tap who you are. The last choice is remembered and highlighted, and you can pick someone else before **Jugar**.
 2. Pick a board:
    - **Rápido** — 8 pairs, chosen at random from the family, on a 4×4 board.
-   - **Todos** — up to 18 pairs on one phone screen. Real portraits are dealt first; the rest of the family is filled in at random.
-3. Lay the phone down. On your turn, flip two cards. A match scores a point and you go again. Otherwise the cards turn back over and the turn passes.
-4. The person with more pairs wins. The screen says who won, with their picture. **Otra vez** deals a new random board for the same two people.
+   - **Todos** — up to 18 pairs on one phone screen. Real portraits are dealt first.
+3. Flip two cards. A match stays up. Otherwise they turn back over. Each pair you try counts as one move, and the clock runs until the board is clear.
+4. The win screen shows your moves, your time, and your personal best for that person and that board size. **Jugar otra vez** deals a new board. **Cambiar jugador** goes back to the family grid.
 
 On a phone held sideways, the game asks you to turn it back to portrait. On a computer, the same phone-sized board sits in the middle of the window.
 

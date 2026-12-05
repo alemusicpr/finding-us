@@ -7,13 +7,12 @@ type Props = {
   character: Character;
   faceUp: boolean;
   matched: boolean;
-  owner: number;
   tilt: number;
   disabled: boolean;
   onFlip: () => void;
 };
 
-export function Card({ character, faceUp, matched, owner, tilt, disabled, onFlip }: Props) {
+export function Card({ character, faceUp, matched, tilt, disabled, onFlip }: Props) {
   const [broken, setBroken] = useState(false);
   const label = faceUp
     ? matched
@@ -33,7 +32,7 @@ export function Card({ character, faceUp, matched, owner, tilt, disabled, onFlip
       data-character={character.id}
       data-testid="card"
     >
-      <span className={`inner${owner >= 0 ? ` own-${owner}` : ""}`}>
+      <span className={`inner${matched ? " matched" : ""}`}>
         <span className="face back" aria-hidden="true">
           ?
         </span>
@@ -48,7 +47,6 @@ export function Card({ character, faceUp, matched, owner, tilt, disabled, onFlip
               // eslint-disable-next-line @next/next/no-img-element
               <img src={character.image} alt="" draggable={false} onError={() => setBroken(true)} />
             )}
-            <span className="name-tag top">{character.name}</span>
             <span className="name-tag bottom">{character.name}</span>
           </span>
         </span>
