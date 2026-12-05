@@ -82,7 +82,6 @@ export function Game() {
   return (
     <div className="phone">
       <Snow />
-      <Pwa lang={lang} />
       <div className="rotate-guard" role="status">
         <p className="guard-title">{text.turnPhone}</p>
         <p>{text.turnPhoneDetail}</p>
@@ -113,6 +112,7 @@ export function Game() {
           }}
         />
       )}
+      <Pwa lang={lang} />
     </div>
   );
 }

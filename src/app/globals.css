@@ -1495,19 +1495,22 @@ img {
 }
 
 .install-hint {
-  position: absolute;
+  position: relative;
   z-index: 8;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
+  flex: none;
+  margin: 0 12px calc(8px + env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  padding: 12px;
   border-radius: 18px;
   background: var(--snow);
   color: var(--ink);
   box-shadow: 0 8px 0 rgba(0, 0, 0, 0.22);
+}
+
+.phone:has(.install-hint) .cover-actions {
+  padding-bottom: 10px;
 }
 
 .install-hint p {
