@@ -1,5 +1,5 @@
 import { characters, getCharacter, type Character } from "../data/characters";
-import { createGame, randomSeed, resolveMismatch, searchCard, selectCard, shuffle, type GameState, type Tile } from "./game";
+import { createGame, randomSeed, resolveMismatch, shuffle, tapCard, type GameState, type Tile } from "./game";
 import type { PoolKind } from "./messages";
 
 export const PART_SIZES = [10, 10, 10] as const;
@@ -121,16 +121,9 @@ function fromGame(run: RunState, next: GameState): RunState {
   };
 }
 
-export function selectRun(run: RunState, index: number): RunState {
+export function tapRun(run: RunState, index: number): RunState {
   const current = asGame(run);
-  const next = selectCard(current, index);
-  if (next === current) return run;
-  return fromGame(run, next);
-}
-
-export function searchRun(run: RunState, index: number): RunState {
-  const current = asGame(run);
-  const next = searchCard(current, index);
+  const next = tapCard(current, index);
   if (next === current) return run;
   return fromGame(run, next);
 }

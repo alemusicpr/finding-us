@@ -9,15 +9,14 @@ import type { Lang } from "@/lib/i18n";
 import { copy } from "@/lib/i18n";
 import { fillMessage, messagePool, poolKind, type PoolKind } from "@/lib/messages";
 import { formatTime, isBetter, loadBests, saveBest, type Best } from "@/lib/players";
-import { completePart, resolveRun, restartCurrentPart, searchRun, selectRun, startNextPart, totals, type RunState } from "@/lib/run";
+import { completePart, resolveRun, restartCurrentPart, startNextPart, tapRun, totals, type RunState } from "@/lib/run";
 import { Card } from "./Card";
 import { LangToggle } from "./LangToggle";
 import { Logo } from "./Logo";
 import { MatchCelebration } from "./MatchCelebration";
 
 type Action =
-  | { type: "select"; index: number }
-  | { type: "search"; index: number }
+  | { type: "tap"; index: number }
   | { type: "resolve" }
   | { type: "complete"; ms: number }
   | { type: "replace"; run: RunState }
@@ -25,8 +24,7 @@ type Action =
   | { type: "elapsed"; ms: number };
 
 function reducer(state: RunState, action: Action): RunState {
-  if (action.type === "select") return selectRun(state, action.index);
-  if (action.type === "search") return searchRun(state, action.index);
+  if (action.type === "tap") return tapRun(state, action.index);
   if (action.type === "resolve") return resolveRun(state);
   if (action.type === "complete") return completePart(state, action.ms);
   if (action.type === "replace") return action.run;
@@ -76,7 +74,6 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
   langRef.current = lang;
   runRef.current = run;
   const [hint, setHint] = useState<{ id: string; pick: HintPick } | null>(null);
-  const [prompt, setPrompt] = useState(false);
   const [confirmRestart, setConfirmRestart] = useState(false);
 
   function readElapsed(): number {
@@ -117,15 +114,15 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
       setHint(null);
       return;
     }
-    const hidden = current.tiles.findIndex(
-      (tile, index) => tile.characterId === id && !current.revealed[index] && !current.matched[index],
+    const partner = current.tiles.findIndex(
+      (tile, index) => tile.characterId === id && index !== current.selected && !current.matched[index],
     );
-    if (hidden < 0) {
+    if (partner < 0) {
       setHint(null);
       return;
     }
     const layoutNow = boardLayout(current.tiles.length);
-    const choices = pickHints([spotAt(hidden, layoutNow.rows)], layoutNow.columns, layoutNow.rows.length, hintVoice(id));
+    const choices = pickHints([spotAt(partner, layoutNow.rows)], layoutNow.columns, layoutNow.rows.length, hintVoice(id));
     const fresh = choices.filter((choice) => hintText(langRef.current, choice) !== lastHintId.current);
     const pool = fresh.length > 0 ? fresh : choices;
     const picked = pool[Math.floor(Math.random() * pool.length)];
@@ -153,13 +150,6 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
   useEffect(() => {
     refreshHint();
   }, [run.selected, run.partIndex]);
-
-  useEffect(() => {
-    if (run.promptId === 0) return;
-    setPrompt(true);
-    const timer = window.setTimeout(() => setPrompt(false), 2200);
-    return () => window.clearTimeout(timer);
-  }, [run.promptId]);
 
   useEffect(() => {
     if (run.mismatchId === 0) return;
@@ -330,7 +320,7 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
                   {run.tiles.slice(start, start + count).map((tile, offset) => {
                     const index = start + offset;
                     const matched = run.matched[index] ?? false;
-                    const faceUp = matched || run.revealed[index] || run.peek === index;
+                    const faceUp = matched || Boolean(run.revealed[index]) || run.peek === index || (run.selected === index && !run.revealed[index]);
                     const selected = run.selected === index && !matched;
                     const hinted = hint?.pick.rows.includes(rowIndex + 1) ?? false;
                     return (
@@ -344,7 +334,7 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
                             tilt={0}
                             lang={lang}
                             disabled={run.locked || run.phase !== "play" || matched}
-                            onFlip={() => dispatch({ type: run.revealed[index] && !matched ? "select" : "search", index })}
+                            onFlip={() => dispatch({ type: "tap", index })}
                           />
                         </div>
                       </div>
@@ -355,18 +345,10 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
             })}
           </div>
         </div>
-        {prompt && run.phase === "play" ? (
-          <p className="pick-prompt" role="status">
-            {text.pickRevealed}
-          </p>
-        ) : null}
         {hint && !celebration && run.phase === "play" ? (
           <aside className="hint" aria-live="polite">
-            <div className="hint-who">
-              <Avatar character={getCharacter(hint.id)} className="hint-avatar" />
-              <span className="hint-name">{getCharacter(hint.id).name}</span>
-            </div>
-            <p className="hint-bubble">
+            <Avatar character={getCharacter(hint.id)} className="hint-avatar" />
+            <p className="hint-line">
               <strong>{getCharacter(hint.id).name}:</strong> {hintText(lang, hint.pick)}
             </p>
           </aside>

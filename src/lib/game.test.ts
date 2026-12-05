@@ -6,9 +6,8 @@ import {
   createGame,
   mulberry32,
   resolveMismatch,
-  searchCard,
-  selectCard,
   rowPattern,
+  tapCard,
 } from "./game";
 
 describe("rowPattern", () => {
@@ -63,16 +62,16 @@ function copies(state: ReturnType<typeof createGame>): number[][] {
   return [...groups.values()];
 }
 
-describe("searchCard", () => {
+describe("tapCard", () => {
   it("matches the hidden twin and clears the board", () => {
     let state = createGame(characters.slice(0, 8), mulberry32(4));
     let attempts = 0;
     for (const indexes of copies(state)) {
       const shown = indexes.find((index) => state.revealed[index])!;
       const hidden = indexes.find((index) => !state.revealed[index])!;
-      state = selectCard(state, shown);
+      state = tapCard(state, shown);
       assert.equal(state.selected, shown);
-      state = searchCard(state, hidden);
+      state = tapCard(state, hidden);
       attempts += 1;
       assert.equal(state.moves, attempts);
       assert.equal(state.matched[shown], true);
@@ -83,23 +82,79 @@ describe("searchCard", () => {
     assert.equal(state.moves, 8);
   });
 
-  it("shows a wrong card briefly and keeps the selection", () => {
+  it("lets a gift be the first pick and then matches its twin", () => {
+    let state = createGame(characters.slice(0, 8), mulberry32(4));
+    const indexes = copies(state)[0]!;
+    const shown = indexes.find((index) => state.revealed[index])!;
+    const hidden = indexes.find((index) => !state.revealed[index])!;
+    state = tapCard(state, hidden);
+    assert.equal(state.selected, hidden);
+    assert.equal(state.moves, 0);
+    state = tapCard(state, shown);
+    assert.equal(state.matched[hidden], true);
+    assert.equal(state.matched[shown], true);
+    assert.equal(state.moves, 1);
+  });
+
+  it("switches between two face-up cards without spending a move", () => {
+    let state = createGame(characters.slice(0, 8), mulberry32(5));
+    const shown = state.revealed.flatMap((up, index) => (up ? [index] : []));
+    state = tapCard(state, shown[0]!);
+    state = tapCard(state, shown[1]!);
+    assert.equal(state.selected, shown[1]);
+    assert.equal(state.moves, 0);
+    assert.equal(state.locked, false);
+  });
+
+  it("shows a wrong gift briefly and keeps the face-up selection", () => {
     let state = createGame(characters.slice(0, 8), mulberry32(5));
     const shown = state.revealed.findIndex(Boolean);
     const wrong = state.tiles.findIndex((tile, index) => !state.revealed[index] && tile.characterId !== state.tiles[shown]!.characterId);
-    state = searchCard(state, wrong);
-    assert.equal(state.promptId, 1);
+    state = tapCard(state, wrong);
+    assert.equal(state.selected, wrong);
     assert.equal(state.moves, 0);
-    state = selectCard(state, shown);
-    state = searchCard(state, wrong);
+    state = tapCard(state, shown);
+    assert.equal(state.locked, true);
+    assert.equal(state.peek, null);
+    assert.equal(state.selected, wrong);
+    state = resolveMismatch(state);
+    assert.equal(state.selected, null);
+    state = tapCard(state, shown);
+    state = tapCard(state, wrong);
     assert.equal(state.locked, true);
     assert.equal(state.peek, wrong);
     assert.equal(state.selected, shown);
-    assert.equal(state.moves, 1);
+    assert.equal(state.moves, 2);
     state = resolveMismatch(state);
     assert.equal(state.peek, null);
     assert.equal(state.locked, false);
     assert.equal(state.selected, shown);
+  });
+
+  it("opens two gifts and flips both back when they differ", () => {
+    let state = createGame(characters.slice(0, 8), mulberry32(6));
+    const hidden = state.revealed.flatMap((up, index) => (up ? [] : [index]));
+    state = tapCard(state, hidden[0]!);
+    state = tapCard(state, hidden[1]!);
+    assert.equal(state.locked, true);
+    assert.equal(state.selected, hidden[0]);
+    assert.equal(state.peek, hidden[1]);
+    assert.equal(state.moves, 1);
+    state = resolveMismatch(state);
+    assert.equal(state.selected, null);
+    assert.equal(state.peek, null);
+    assert.equal(state.revealed[hidden[0]!] , false);
+  });
+
+  it("matches two gifts when they are the pair", () => {
+    let state = createGame(characters.slice(0, 4), mulberry32(2));
+    const indexes = copies(state)[0]!;
+    state = { ...state, revealed: state.revealed.map(() => false) };
+    state = tapCard(state, indexes[0]!);
+    state = tapCard(state, indexes[1]!);
+    assert.equal(state.matched[indexes[0]!], true);
+    assert.equal(state.matched[indexes[1]!], true);
+    assert.equal(state.moves, 1);
   });
 
   it("ignores a matched card", () => {
@@ -107,9 +162,9 @@ describe("searchCard", () => {
     const indexes = copies(state)[0]!;
     const shown = indexes.find((index) => state.revealed[index])!;
     const hidden = indexes.find((index) => !state.revealed[index])!;
-    state = selectCard(state, shown);
-    state = searchCard(state, hidden);
-    assert.equal(selectCard(state, shown), state);
-    assert.equal(searchCard(state, hidden), state);
+    state = tapCard(state, shown);
+    state = tapCard(state, hidden);
+    assert.equal(tapCard(state, shown), state);
+    assert.equal(tapCard(state, hidden), state);
   });
 });

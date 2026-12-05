@@ -57,7 +57,6 @@ type Copy = {
   continuePart: (part: number) => string;
   install: string;
   installOk: string;
-  pickRevealed: string;
   selectedCard: (name: string) => string;
   startOver: string;
   restartPart: string;
@@ -100,7 +99,6 @@ const es: Copy = {
   continuePart: (part) => `Continuar · Parte ${part}`,
   install: "Para instalarlo, toca Compartir y luego «Agregar a pantalla de inicio».",
   installOk: "Entendido",
-  pickRevealed: "Primero escoge una tarjeta descubierta",
   selectedCard: (name) => `${name}, seleccionada`,
   startOver: "Empezar de nuevo",
   restartPart: "Reiniciar esta parte",
@@ -143,7 +141,6 @@ const en: Copy = {
   continuePart: (part) => `Continue · Part ${part}`,
   install: "To install it, tap Share, then “Add to Home Screen”.",
   installOk: "Got it",
-  pickRevealed: "First pick a revealed card",
   selectedCard: (name) => `${name}, selected`,
   startOver: "Start over",
   restartPart: "Restart this part",

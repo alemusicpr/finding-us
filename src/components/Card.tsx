@@ -48,7 +48,7 @@ export function Card({ character, faceUp, matched, selected = false, tilt, disab
             <span className="bow-loop right" />
           </span>
         </span>
-        <span className="face front">
+        <span className="face front" style={{ background: character.color }}>
           <span className="clip">
             {broken || !character.image ? (
               <span className="fallback" style={{ background: character.color, color: character.ink }}>

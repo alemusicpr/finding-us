@@ -9,9 +9,9 @@ export type GameState = {
   tiles: Tile[];
   /** One card of each pair starts face up and stays up until the pair is matched. */
   revealed: boolean[];
-  /** Revealed card the player is trying to match. */
+  /** Card the player is holding. It can be one that started face up, or a gift they opened. */
   selected: number | null;
-  /** Face-down card briefly shown after a wrong guess. */
+  /** Extra face-down card shown during a mismatch. It closes when the pause ends. */
   peek: number | null;
   matched: boolean[];
   /** Pair attempts. Guessing a face-down card counts as one move. */
@@ -22,7 +22,7 @@ export type GameState = {
   over: boolean;
   /** Bumps every time a mismatch starts, so the flip-back timer can key off it. */
   mismatchId: number;
-  /** Bumps when a hidden card is tapped before anything is selected. */
+  /** Kept so older saved games still load. New games leave it at 0. */
   promptId: number;
 };
 
@@ -128,45 +128,53 @@ export function createGame(roster: readonly Character[], rng: () => number = Mat
   };
 }
 
-export function selectCard(state: GameState, index: number): GameState {
-  if (state.over) return state;
-  if (index < 0 || index >= state.tiles.length) return state;
-  if (!state.revealed[index] || state.matched[index]) return state;
-  if (state.selected === index) return state;
-  return { ...state, selected: index };
-}
-
-export function searchCard(state: GameState, index: number): GameState {
+/**
+ * Any card can be the first pick.
+ * A face-down card stays open as the selection. The next card checks the pair:
+ * the face-up twin, or a second gift. Two cards that both started face up just
+ * switch the selection. A miss shows the opened gift briefly, then flips it shut.
+ */
+export function tapCard(state: GameState, index: number): GameState {
   if (state.locked || state.over) return state;
   if (index < 0 || index >= state.tiles.length) return state;
-  if (state.matched[index] || state.revealed[index]) return state;
-  if (state.selected == null) return { ...state, promptId: state.promptId + 1 };
+  if (state.matched[index] || state.selected === index) return state;
+
+  if (state.selected == null) return { ...state, selected: index };
 
   const chosen = state.selected;
+  if (state.revealed[chosen] && state.revealed[index]) return { ...state, selected: index };
+
   const moves = state.moves + 1;
   const same = state.tiles[chosen]!.characterId === state.tiles[index]!.characterId;
-  if (!same) {
-    return { ...state, peek: index, moves, locked: true, mismatchId: state.mismatchId + 1 };
+  if (same) {
+    const matched = state.matched.slice();
+    matched[chosen] = true;
+    matched[index] = true;
+    return {
+      ...state,
+      matched,
+      selected: null,
+      peek: null,
+      moves,
+      over: matched.every(Boolean),
+      locked: false,
+      lastMatchId: state.tiles[chosen]!.characterId,
+    };
   }
 
-  const matched = state.matched.slice();
-  matched[chosen] = true;
-  matched[index] = true;
   return {
     ...state,
-    matched,
-    selected: null,
-    peek: null,
+    peek: state.revealed[index] ? null : index,
     moves,
-    over: matched.every(Boolean),
-    locked: false,
-    lastMatchId: state.tiles[chosen]!.characterId,
+    locked: true,
+    mismatchId: state.mismatchId + 1,
   };
 }
 
 export function resolveMismatch(state: GameState): GameState {
   if (!state.locked) return state;
-  return { ...state, peek: null, locked: false };
+  const selected = state.selected != null && state.revealed[state.selected] ? state.selected : null;
+  return { ...state, peek: null, selected, locked: false };
 }
 
 /** Stable, slight rotations so the board feels hand-laid without shifting on re-render. */

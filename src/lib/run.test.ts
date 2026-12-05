@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { characters } from "../data/characters";
 import { boardLayout, mulberry32 } from "./game";
-import { completePart, createRun, dealParts, parseRun, restartCurrentPart, searchRun, selectRun, startNextPart } from "./run";
+import { completePart, createRun, dealParts, parseRun, restartCurrentPart, startNextPart, tapRun } from "./run";
 
 const PETS = ["mickey", "coco", "max", "bella", "cookie"];
 
@@ -61,8 +61,8 @@ describe("a three-part run", () => {
       const pair = [...groups.values()][0]!;
       const shown = pair.find((index) => run.revealed[index])!;
       const hidden = pair.find((index) => !run.revealed[index])!;
-      run = selectRun(run, shown);
-      run = searchRun(run, hidden);
+      run = tapRun(run, shown);
+      run = tapRun(run, hidden);
     }
     run = completePart(run, 12000);
     assert.equal(run.phase, "between");
