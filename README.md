@@ -9,7 +9,7 @@ The interface is in Spanish. The title stays **Finding Us**. There is no account
 1. Open the site and tap who you are. The last choice is remembered and highlighted, and you can pick someone else before **Jugar**.
 2. Pick a board:
    - **Rápido** — 8 pairs, chosen at random from the family, on a 4×4 board.
-   - **Todos** — up to 18 pairs on one phone screen. Real portraits are dealt first.
+   - **Todos** — every person in the family, two cards each, on a 7-column board you can scroll.
 3. Flip two cards. A match stays up. Otherwise they turn back over. Each pair you try counts as one move, and the clock runs until the board is clear.
 4. The win screen shows your moves, your time, and your personal best for that person and that board size. **Jugar otra vez** deals a new board. **Cambiar jugador** goes back to the family grid.
 
@@ -55,7 +55,7 @@ Placeholder art is already in [`public/characters/`](public/characters/). People
 1. Export a **square** image, at least 512×512.
 2. Save it as `public/characters/<id>.png` (overwrite the placeholder), **or** as `public/characters/<id>.webp`.
 3. If you change the extension, update that person's `image` path in `src/data/characters.ts`. Replacing the `.png` with another `.png` of the same name needs no code change.
-4. To rename someone, change `name`. To add someone, append an entry and add the image. Set `portrait: true` once a real picture is in place so **Todos** prefers them. **Rápido** still deals 8 random people. **Todos** deals at most 18 pairs.
+4. To rename someone, change `name`. To add someone, append an entry and add the image. Set `portrait: true` once a real picture is in place. **Rápido** deals 8 random people. **Todos** deals everyone.
 
 Regenerate the placeholder badges (optional, needs [Pillow](https://python-pillow.org)):
 

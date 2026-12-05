@@ -75,36 +75,31 @@ export function randomSeed(): number {
   return Math.floor(Math.random() * 0xffffffff);
 }
 
-/** Todos stays on one phone screen. A bigger family deals a random subset. */
-export const TODOS_MAX_PAIRS = 18;
-
 export function pairCount(mode: Mode, rosterLength = characters.length): number {
   if (mode === "rapido") return Math.min(8, rosterLength);
-  return Math.min(TODOS_MAX_PAIRS, rosterLength);
+  return rosterLength;
 }
 
-/**
- * Rápido is any 8 people. Todos prefers real portraits, then fills the rest
- * at random up to TODOS_MAX_PAIRS.
- */
+/** Rápido is any 8 people. Todos shuffles the whole roster, placeholders included. */
 export function pickRoster(mode: Mode, roster: readonly Character[], rng: () => number): Character[] {
   if (mode === "rapido") {
     return shuffle(roster, rng).slice(0, pairCount(mode, roster.length));
   }
-  const cap = pairCount(mode, roster.length);
-  const portraits = shuffle(
-    roster.filter((character) => character.portrait),
-    rng,
-  );
-  const placeholders = shuffle(
-    roster.filter((character) => !character.portrait),
-    rng,
-  );
-  const picked =
-    portraits.length >= cap
-      ? portraits.slice(0, cap)
-      : [...portraits, ...placeholders.slice(0, cap - portraits.length)];
-  return shuffle(picked, rng);
+  return shuffle(roster, rng);
+}
+
+/** Four columns for a short board. Seven columns (8 rows at 56 cards) for the full family. */
+export function boardLayout(cardCount: number): { columns: number; rows: number[] } {
+  if (cardCount <= 16) return { columns: 4, rows: rowPattern(cardCount) };
+  const columns = 7;
+  const rows: number[] = [];
+  let left = cardCount;
+  while (left > 0) {
+    const n = Math.min(columns, left);
+    rows.push(n);
+    left -= n;
+  }
+  return { columns, rows };
 }
 
 export function createGame(

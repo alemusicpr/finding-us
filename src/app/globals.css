@@ -441,10 +441,14 @@ img {
   min-height: 0;
   min-width: 0;
   display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .board {
   --gap: 8px;
+  --cols: 4;
   flex: 1;
   min-height: 0;
   width: 100%;
@@ -453,8 +457,15 @@ img {
   justify-content: center;
   align-items: center;
   gap: var(--gap);
-  padding: 4px 48px 6px;
+  padding: 6px 10px 8px;
   container-type: size;
+}
+
+.board.dense {
+  --gap: 4px;
+  flex: none;
+  justify-content: flex-start;
+  padding: 4px 8px 12px;
 }
 
 .row {
@@ -471,11 +482,19 @@ img {
   position: relative;
   z-index: 1;
   width: min(
-    calc((100cqi - 3 * var(--gap)) / 4),
+    calc((100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols)),
     calc((100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows))
   );
   aspect-ratio: 1;
   min-width: 0;
+}
+
+.board.dense .slot {
+  width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+}
+
+.board.dense .face {
+  border-width: 2px;
 }
 
 .slot.raised {

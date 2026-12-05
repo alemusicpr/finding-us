@@ -9,7 +9,7 @@ import {
   flip,
   mulberry32,
   resolveMismatch,
-  rowPattern,
+  boardLayout,
   type GameState,
   type Mode,
 } from "@/lib/game";
@@ -118,7 +118,8 @@ export function PlayScreen({ player, mode, seed, onAgain, onChangePlayer }: Prop
     }
   }, [state.over, state.moves, mode, player.id]);
 
-  const rows = rowPattern(state.tiles.length);
+  const layout = boardLayout(state.tiles.length);
+  const rows = layout.rows;
   let cursor = 0;
   const status = state.over
     ? `Tablero completo en ${moveLabel(state.moves)} y ${formatTime(elapsed)}`
@@ -144,7 +145,10 @@ export function PlayScreen({ player, mode, seed, onAgain, onChangePlayer }: Prop
       </header>
 
       <div className="arena" aria-label="Tablero">
-        <div className="board" style={{ "--rows": rows.length } as CSSProperties}>
+        <div
+          className={`board${layout.columns > 4 ? " dense" : ""}`}
+          style={{ "--rows": rows.length, "--cols": layout.columns } as CSSProperties}
+        >
           {rows.map((count, rowIndex) => {
             const start = cursor;
             cursor += count;

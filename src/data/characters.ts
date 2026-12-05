@@ -19,7 +19,7 @@ export type Character = {
   ink: string;
   /** Short mark on the fallback, unique within the roster. */
   mark: string;
-  /** Real portrait. Todos prefers these when the roster is larger than the board. */
+  /** Real portrait, as opposed to a generated placeholder badge. */
   portrait?: boolean;
 };
 
