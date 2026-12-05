@@ -44,10 +44,12 @@ export const characters: readonly Character[] = [
   { id: "mateo", name: "Mateo", image: "/characters/mateo.webp", color: "#039BE5", ink: "#FFFFFF", mark: "Ma", portrait: true },
   { id: "julio-mario", name: "Julio Mario", image: "/characters/julio-mario.webp", color: "#6D4C41", ink: "#FFFFFF", mark: "Jm", portrait: true },
   { id: "rudy", name: "Rudy", image: "/characters/rudy.webp", color: "#D81B60", ink: "#FFFFFF", mark: "Ru", portrait: true },
-  { id: "camila", name: "Camila", image: "/characters/camila.png", color: "#8E24AA", ink: "#FFFFFF", mark: "Ca" },
-  { id: "piedad", name: "Piedad", image: "/characters/piedad.png", color: "#3949AB", ink: "#FFFFFF", mark: "Pi" },
-  { id: "german", name: "Germán", image: "/characters/german.png", color: "#5D4037", ink: "#FFFFFF", mark: "Ge" },
-  { id: "thalia", name: "Thalia", image: "/characters/thalia.png", color: "#00838F", ink: "#FFFFFF", mark: "Th" },
+  { id: "camila", name: "Camila", image: "/characters/camila.webp", color: "#8E24AA", ink: "#FFFFFF", mark: "Ca", portrait: true },
+  { id: "piedad", name: "Piedad", image: "/characters/piedad.webp", color: "#3949AB", ink: "#FFFFFF", mark: "Pi", portrait: true },
+  { id: "german", name: "Germán", image: "/characters/german.webp", color: "#5D4037", ink: "#FFFFFF", mark: "Ge", portrait: true },
+  { id: "thalia", name: "Thalia", image: "/characters/thalia.webp", color: "#00838F", ink: "#FFFFFF", mark: "Th", portrait: true },
+  { id: "david", name: "David", image: "/characters/david.webp", color: "#558B2F", ink: "#FFFFFF", mark: "Dv", portrait: true },
+  { id: "madeleine", name: "Madeleine", image: "/characters/madeleine.webp", color: "#FF8A65", ink: "#3E2723", mark: "Md", portrait: true },
 ];
 
 const byId = new Map(characters.map((character) => [character.id, character]));
