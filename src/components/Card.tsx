@@ -2,6 +2,8 @@
 
 import { useState, type CSSProperties } from "react";
 import type { Character } from "@/data/characters";
+import type { Lang } from "@/lib/i18n";
+import { copy } from "@/lib/i18n";
 
 type Props = {
   character: Character;
@@ -9,16 +11,14 @@ type Props = {
   matched: boolean;
   tilt: number;
   disabled: boolean;
+  lang: Lang;
   onFlip: () => void;
 };
 
-export function Card({ character, faceUp, matched, tilt, disabled, onFlip }: Props) {
+export function Card({ character, faceUp, matched, tilt, disabled, lang, onFlip }: Props) {
   const [broken, setBroken] = useState(false);
-  const label = faceUp
-    ? matched
-      ? `${character.name}, pareja encontrada`
-      : character.name
-    : "Carta boca abajo";
+  const text = copy(lang);
+  const label = faceUp ? (matched ? text.matchedCard(character.name) : character.name) : text.faceDown;
 
   return (
     <button

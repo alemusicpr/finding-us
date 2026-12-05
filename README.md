@@ -2,11 +2,11 @@
 
 A one-player memory game. You pick which family member you are, then clear the board in as few moves and as little time as you can.
 
-The interface is in Spanish. The title stays **Finding Us**. There is no account and no server: a game is just this site, opened from a phone.
+The title stays **Finding Us**. Spanish is the default, and the cover also offers English. There is no account and no server: a game is just this site, opened from a phone. It can be added to the iPhone home screen.
 
 ## Play
 
-1. Open the site and tap who you are. The last choice is remembered and highlighted, and you can pick someone else before **Jugar**.
+1. The cover says feliz Navidad. Pick **Español** or **English**, then **Empezar a jugar** / **Start playing**. That opens the family grid. The last person is remembered and highlighted, and you can pick someone else before you play. A small ES/EN switch stays in the header.
 2. Pick a board:
    - **Rápido** — 8 pairs, chosen at random from the family, on a 4×4 board.
    - **Todos** — every person in the family, two cards each, on a 7-column board you can scroll.

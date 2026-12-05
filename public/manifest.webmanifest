@@ -1,13 +1,13 @@
 {
   "name": "Finding Us",
   "short_name": "Finding Us",
-  "description": "Memoria en familia para dos, cara a cara, en un solo teléfono.",
+  "description": "El juego de memoria de Navidad de nuestra familia.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#4B0082",
-  "theme_color": "#4B0082",
+  "background_color": "#07140F",
+  "theme_color": "#07140F",
   "lang": "es",
   "icons": [
     {
@@ -23,7 +23,7 @@
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "/icons/icon-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

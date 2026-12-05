@@ -26,7 +26,7 @@ export type Character = {
 export const characters: readonly Character[] = [
   { id: "victoria", name: "Victoria", image: "/characters/victoria.webp", color: "#E91E63", ink: "#FFFFFF", mark: "Vi", portrait: true },
   { id: "tulia", name: "Tulia", image: "/characters/tulia.webp", color: "#00E5FF", ink: "#08343A", mark: "Tu", portrait: true },
-  { id: "ale", name: "Ale", image: "/characters/ale.webp", color: "#8A2BE2", ink: "#FFFFFF", mark: "Al", portrait: true },
+  { id: "ale", name: "Ale", image: "/characters/ale.webp", color: "#9B1C2E", ink: "#FFFFFF", mark: "Al", portrait: true },
   { id: "peggy", name: "Peggy", image: "/characters/peggy.webp", color: "#FFB300", ink: "#3E2723", mark: "Pe", portrait: true },
   { id: "julio", name: "Julio", image: "/characters/julio.webp", color: "#F4511E", ink: "#FFFFFF", mark: "Ju", portrait: true },
   { id: "danna", name: "Danna", image: "/characters/danna.webp", color: "#1565C0", ink: "#FFFFFF", mark: "Da", portrait: true },
@@ -35,7 +35,7 @@ export const characters: readonly Character[] = [
   { id: "mickey", name: "Mickey", image: "/characters/mickey.webp", color: "#D32F2F", ink: "#FFFFFF", mark: "Mi", portrait: true },
   { id: "cookie", name: "Cookie", image: "/characters/cookie.webp", color: "#8D6E63", ink: "#FFFFFF", mark: "Co", portrait: true },
   { id: "bella", name: "Bella", image: "/characters/bella.webp", color: "#EC407A", ink: "#4A1030", mark: "Be", portrait: true },
-  { id: "violet", name: "Violet", image: "/characters/violet.webp", color: "#7E57C2", ink: "#FFFFFF", mark: "Vt", portrait: true },
+  { id: "violet", name: "Violet", image: "/characters/violet.webp", color: "#1F6B45", ink: "#FFFFFF", mark: "Vt", portrait: true },
   { id: "delilah", name: "Delilah", image: "/characters/delilah.webp", color: "#00796B", ink: "#FFFFFF", mark: "De", portrait: true },
   { id: "santiago", name: "Santiago", image: "/characters/santiago.webp", color: "#00695C", ink: "#FFFFFF", mark: "St", portrait: true },
   { id: "claudia", name: "Claudia", image: "/characters/claudia.webp", color: "#AD1457", ink: "#FFFFFF", mark: "Cl", portrait: true },
@@ -62,7 +62,7 @@ export function getCharacter(id: string): Character {
       id,
       name: id,
       image: "",
-      color: "#8A2BE2",
+      color: "#9B1C2E",
       ink: "#FFFFFF",
       mark: "?",
     }

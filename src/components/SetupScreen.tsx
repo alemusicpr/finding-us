@@ -2,9 +2,14 @@
 
 import { characters } from "@/data/characters";
 import { pairCount, type Mode } from "@/lib/game";
+import type { Lang } from "@/lib/i18n";
+import { copy } from "@/lib/i18n";
 import { Avatar } from "./Avatar";
+import { LangToggle } from "./LangToggle";
 
 type Props = {
+  lang: Lang;
+  onLang: (lang: Lang) => void;
   playerId: string | null;
   mode: Mode;
   onPick: (id: string) => void;
@@ -12,7 +17,8 @@ type Props = {
   onStart: () => void;
 };
 
-export function SetupScreen({ playerId, mode, onPick, onMode, onStart }: Props) {
+export function SetupScreen({ lang, onLang, playerId, mode, onPick, onMode, onStart }: Props) {
+  const text = copy(lang);
   const rapido = pairCount("rapido");
   const todos = pairCount("todos");
 
@@ -25,11 +31,17 @@ export function SetupScreen({ playerId, mode, onPick, onMode, onStart }: Props) 
       }}
     >
       <header className="solo-hero safe-top">
+        <div className="hero-tools">
+          <p className="holly" aria-hidden="true">
+            🎄 ✨ 🎄
+          </p>
+          <LangToggle lang={lang} onChange={onLang} />
+        </div>
         <h1>Finding Us</h1>
-        <p>Es el juego de nuestra familia. Escoge quién eres.</p>
+        <p>{text.intro}</p>
       </header>
 
-      <div className="mode-row" role="radiogroup" aria-label="Tamaño del tablero">
+      <div className="mode-row" role="radiogroup" aria-label={text.boardSize}>
         <button
           type="button"
           role="radio"
@@ -37,9 +49,10 @@ export function SetupScreen({ playerId, mode, onPick, onMode, onStart }: Props) 
           className={`mode${mode === "rapido" ? " on" : ""}`}
           onClick={() => onMode("rapido")}
         >
-          <span className="mode-title">Rápido</span>
+          <span className="mode-title">{text.quick}</span>
           <span className="mode-detail">
-            {rapido} parejas{rapido === 8 ? " · 4×4" : ""}
+            {text.pairs(rapido)}
+            {rapido === 8 ? " · 4×4" : ""}
           </span>
         </button>
         <button
@@ -49,12 +62,12 @@ export function SetupScreen({ playerId, mode, onPick, onMode, onStart }: Props) 
           className={`mode${mode === "todos" ? " on" : ""}`}
           onClick={() => onMode("todos")}
         >
-          <span className="mode-title">Todos</span>
-          <span className="mode-detail">{todos} parejas</span>
+          <span className="mode-title">{text.all}</span>
+          <span className="mode-detail">{text.pairs(todos)}</span>
         </button>
       </div>
 
-      <div className="picker-grid solo-grid" role="listbox" aria-label="Elige tu persona">
+      <div className="picker-grid solo-grid" role="listbox" aria-label={text.chooseWho}>
         {characters.map((character) => {
           const selected = playerId === character.id;
           return (
@@ -77,7 +90,7 @@ export function SetupScreen({ playerId, mode, onPick, onMode, onStart }: Props) 
 
       <div className="solo-actions safe-bottom">
         <button type="submit" className="play" disabled={!playerId}>
-          Jugar
+          {text.play}
         </button>
       </div>
     </form>

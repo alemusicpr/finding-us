@@ -10,7 +10,7 @@ const fredoka = Fredoka({
 
 export const metadata: Metadata = {
   title: "Finding Us",
-  description: "Juego de memoria para dos, cara a cara, en un solo teléfono.",
+  description: "El juego de memoria de Navidad de nuestra familia.",
   applicationName: "Finding Us",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
@@ -19,9 +19,16 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
   },
   formatDetection: { telephone: false },
+  other: {
+    "apple-mobile-web-app-capable": "yes",
+  },
   icons: {
-    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+    icon: [
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 
@@ -31,7 +38,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
-  themeColor: "#4B0082",
+  themeColor: "#07140F",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
