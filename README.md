@@ -6,12 +6,12 @@ The interface is in Spanish. The title stays **Finding Us**. There is no account
 
 ## Play
 
-1. Open the site and enter the two names. **Arriba** (cyan) sits at the top end of the phone. **Abajo** (pink) sits at the bottom.
+1. Each person picks who they are from the family. The top end of the phone is rotated, and the two players have to choose different people. Pink is the bottom end and cyan is the top end. The browser remembers the last picks, so the next game is one tap on **Jugar** (and **Otra vez** during a match).
 2. Pick a board:
    - **Rápido** — 8 pairs, chosen at random from the family, on a 4×4 board.
    - **Todos** — every person, 13 pairs (26 cards), packed into the same portrait screen.
 3. Lay the phone down. On your turn, flip two cards. A match scores a point and you go again. Otherwise the cards turn back over and the turn passes.
-4. The person with more pairs wins. **Otra vez** deals a new random board with the same names and size.
+4. The person with more pairs wins. The screen says who won, with their picture. **Otra vez** deals a new random board for the same two people.
 
 On a phone held sideways, the game asks you to turn it back to portrait. On a computer, the same phone-sized board sits in the middle of the window.
 
@@ -50,7 +50,7 @@ The roster lives in one file, [`src/data/characters.ts`](src/data/characters.ts)
 | `image` | Public path, for example `/characters/victoria.png`. |
 | `color`, `ink`, `mark` | Fallback badge if the image file is missing. `mark` must stay unique. |
 
-Placeholder art is already in [`public/characters/`](public/characters/). To drop in a real photo or a funny avatar:
+Placeholder art is already in [`public/characters/`](public/characters/). Victoria and Ale already use real portraits (`victoria.webp`, `ale.webp`). To drop in the next photo or funny avatar:
 
 1. Export a **square** image, at least 512×512.
 2. Save it as `public/characters/<id>.png` (overwrite the placeholder), **or** as `public/characters/<id>.webp`.

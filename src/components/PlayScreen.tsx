@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useReducer, useRef, useState, type CSSProperties } from "react";
-import { getCharacter } from "@/data/characters";
+import { getCharacter, type Character } from "@/data/characters";
+import { Avatar } from "./Avatar";
 import {
   TILTS,
   createGame,
@@ -23,7 +24,8 @@ function reducer(state: GameState, action: Action): GameState {
 }
 
 type Props = {
-  names: [string, string];
+  /** Index 0 sits at the bottom (pink). Index 1 sits at the top (cyan). */
+  players: readonly [Character, Character];
   mode: Mode;
   seed: number;
   onAgain: () => void;
@@ -38,7 +40,7 @@ function buzz(ms: number) {
   }
 }
 
-export function PlayScreen({ names, mode, seed, onAgain, onExit }: Props) {
+export function PlayScreen({ players, mode, seed, onAgain, onExit }: Props) {
   const [state, dispatch] = useReducer(reducer, seed, (value) => createGame(mode, mulberry32(value)));
   const [cheer, setCheer] = useState(false);
   const [exitArmed, setExitArmed] = useState(false);
@@ -79,14 +81,14 @@ export function PlayScreen({ names, mode, seed, onAgain, onExit }: Props) {
   const rows = rowPattern(state.tiles.length);
   let cursor = 0;
   const result = outcome(state);
-  const leader = result === 0 || result === 1 ? names[result] : "";
+  const leader = result === 0 || result === 1 ? players[result].name : "";
   const status = state.over
     ? result === "tie"
       ? "Empate"
       : `Ganó ${leader}`
     : cheer
-      ? `Pareja para ${names[state.turn]}`
-      : `Turno de ${names[state.turn]}. Marcador ${state.scores[0]} a ${state.scores[1]}`;
+      ? `Pareja para ${players[state.turn].name}`
+      : `Turno de ${players[state.turn].name}. Marcador ${state.scores[0]} a ${state.scores[1]}`;
 
   return (
     <div className={`table turn-${state.turn}${state.locked ? " is-locked" : ""}`}>
@@ -97,7 +99,7 @@ export function PlayScreen({ names, mode, seed, onAgain, onExit }: Props) {
       <div className="safe-top">
         <div className="rot180">
           <PlayerHud
-            name={names[1]}
+            character={players[1]}
             score={state.scores[1]}
             active={!state.over && state.turn === 1}
             cheer={cheer && state.turn === 1}
@@ -140,7 +142,7 @@ export function PlayScreen({ names, mode, seed, onAgain, onExit }: Props) {
 
       <div className="safe-bottom">
         <PlayerHud
-          name={names[0]}
+          character={players[0]}
           score={state.scores[0]}
           active={!state.over && state.turn === 0}
           cheer={cheer && state.turn === 0}
@@ -177,7 +179,7 @@ export function PlayScreen({ names, mode, seed, onAgain, onExit }: Props) {
             <div className="rot180 win-fill">
               <Result
                 player={1}
-                names={names}
+                players={players}
                 scores={state.scores}
                 winner={result}
                 onAgain={onAgain}
@@ -185,7 +187,7 @@ export function PlayScreen({ names, mode, seed, onAgain, onExit }: Props) {
             </div>
           </div>
           <div className="win-safe bottom">
-            <Result player={0} names={names} scores={state.scores} winner={result} onAgain={onAgain} />
+            <Result player={0} players={players} scores={state.scores} winner={result} onAgain={onAgain} />
           </div>
         </div>
       ) : null}
@@ -194,13 +196,13 @@ export function PlayScreen({ names, mode, seed, onAgain, onExit }: Props) {
 }
 
 function PlayerHud({
-  name,
+  character,
   score,
   active,
   cheer,
   player,
 }: {
-  name: string;
+  character: Character;
   score: number;
   active: boolean;
   cheer: boolean;
@@ -209,8 +211,8 @@ function PlayerHud({
   return (
     <div className={`hud p${player}${active ? " is-active" : ""}`}>
       <div className="hud-main">
-        <span className="hud-dot" aria-hidden="true" />
-        <span className="hud-name">{name}</span>
+        <Avatar character={character} className="hud-avatar" />
+        <span className="hud-name">{character.name}</span>
         <span className="hud-score">{score}</span>
       </div>
       <div className="hud-turn">
@@ -222,31 +224,36 @@ function PlayerHud({
 
 function Result({
   player,
-  names,
+  players,
   scores,
   winner,
   onAgain,
 }: {
   player: 0 | 1;
-  names: [string, string];
+  players: readonly [Character, Character];
   scores: [number, number];
   winner: ReturnType<typeof outcome>;
   onAgain: () => void;
 }) {
   const other = player === 0 ? 1 : 0;
-  const title = winner === "tie" ? "¡Empate!" : winner === player ? "¡Ganaste!" : "Perdiste";
+  const winnerCharacter = winner === 0 || winner === 1 ? players[winner] : null;
+  const title = winnerCharacter ? `¡Ganó ${winnerCharacter.name}!` : "¡Empate!";
   const tone = winner === "tie" ? "tie" : winner === player ? "won" : "lost";
+  const portrait = winnerCharacter ?? players[player];
 
   return (
     <div className={`result ${tone} p${player}`} data-player={player}>
-      <p className="result-kicker">{names[player]}</p>
+      <p className="result-kicker">
+        {winner === "tie" ? players[player].name : winner === player ? "¡Ganaste!" : "Perdiste"}
+      </p>
+      <Avatar character={portrait} className="result-avatar" />
       <h2 className="result-title">{title}</h2>
       <p className="result-points">
         {scores[player]}
         <span>{scores[player] === 1 ? " pareja" : " parejas"}</span>
       </p>
       <p className="result-vs">
-        {names[other]} · {scores[other]}
+        {players[other].name} · {scores[other]}
       </p>
       <button type="button" className="again" onClick={onAgain}>
         Otra vez

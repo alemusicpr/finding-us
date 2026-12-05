@@ -2,110 +2,117 @@
 
 import { characters, getCharacter } from "@/data/characters";
 import { pairCount, type Mode } from "@/lib/game";
-
-const PEEK = ["victoria", "julio", "sam", "bella", "delilah"];
+import { Avatar } from "./Avatar";
 
 type Props = {
-  names: [string, string];
+  bottomId: string | null;
+  topId: string | null;
   mode: Mode;
-  onNames: (names: [string, string]) => void;
+  onPick: (player: 0 | 1, id: string) => void;
   onMode: (mode: Mode) => void;
   onStart: () => void;
 };
 
-export function SetupScreen({ names, mode, onNames, onMode, onStart }: Props) {
+export function SetupScreen({ bottomId, topId, mode, onPick, onMode, onStart }: Props) {
+  const ready = Boolean(bottomId && topId && bottomId !== topId);
   const rapido = pairCount("rapido");
   const todos = pairCount("todos");
 
   return (
     <form
-      className="setup"
+      className="picker"
       onSubmit={(event) => {
         event.preventDefault();
-        onStart();
+        if (ready) onStart();
       }}
     >
-      <header className="setup-hero">
-        <p className="eyebrow">para dos, cara a cara</p>
-        <h1>Finding Us</h1>
-        <p className="lede">
-          Acuesten el teléfono en la mesa. Cada quien se sienta en un extremo: el nombre de arriba
-          queda de ese lado.
-        </p>
-      </header>
+      <section className="picker-half p1 safe-top" aria-label="Jugador de arriba">
+        <div className="rot180 picker-rot">
+          <PickerPane player={1} mine={topId} other={bottomId} onPick={onPick} />
+        </div>
+      </section>
 
-      <div className="peek" aria-hidden="true">
-        {PEEK.map((id) => {
-          const character = getCharacter(id);
-          return <img key={id} src={character.image} alt="" draggable={false} />;
+      <div className="picker-bar">
+        <p className="picker-title">Finding Us</p>
+        <div className="mode-row" role="radiogroup" aria-label="Tamaño del tablero">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={mode === "rapido"}
+            className={`mode${mode === "rapido" ? " on" : ""}`}
+            onClick={() => onMode("rapido")}
+          >
+            <span className="mode-title">Rápido</span>
+            <span className="mode-detail">
+              {rapido} parejas{rapido === 8 ? " · 4×4" : ""}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={mode === "todos"}
+            className={`mode${mode === "todos" ? " on" : ""}`}
+            onClick={() => onMode("todos")}
+          >
+            <span className="mode-title">Todos</span>
+            <span className="mode-detail">{todos} parejas</span>
+          </button>
+        </div>
+        <button type="submit" className="play" disabled={!ready}>
+          Jugar
+        </button>
+      </div>
+
+      <section className="picker-half p0 safe-bottom" aria-label="Jugador de abajo">
+        <div className="picker-rot">
+          <PickerPane player={0} mine={bottomId} other={topId} onPick={onPick} />
+        </div>
+      </section>
+    </form>
+  );
+}
+
+function PickerPane({
+  player,
+  mine,
+  other,
+  onPick,
+}: {
+  player: 0 | 1;
+  mine: string | null;
+  other: string | null;
+  onPick: (player: 0 | 1, id: string) => void;
+}) {
+  const chosen = mine ? getCharacter(mine) : null;
+
+  return (
+    <>
+      <header className="picker-head">
+        <h2>¿Quién eres?</h2>
+        <span>{chosen ? chosen.name : "Toca tu foto"}</span>
+      </header>
+      <div className="picker-grid" data-player={player} role="listbox" aria-label="Elige tu persona">
+        {characters.map((character) => {
+          const selected = mine === character.id;
+          const taken = other === character.id;
+          return (
+            <button
+              key={character.id}
+              type="button"
+              role="option"
+              aria-selected={selected}
+              className={`pick${selected ? " on" : ""}${taken ? " taken" : ""}`}
+              data-character={character.id}
+              disabled={taken}
+              aria-label={taken ? `${character.name}, ya la eligió el otro` : character.name}
+              onClick={() => onPick(player, character.id)}
+            >
+              <Avatar character={character} />
+              <span className="pick-name">{character.name}</span>
+            </button>
+          );
         })}
       </div>
-
-      <label className="field">
-        <span className="field-label">
-          <i className="swatch cyan" aria-hidden="true" />
-          Arriba
-        </span>
-        <input
-          value={names[1]}
-          maxLength={16}
-          autoComplete="off"
-          autoCapitalize="words"
-          enterKeyHint="next"
-          aria-label="Nombre de quien se sienta arriba"
-          onChange={(event) => onNames([names[0], event.target.value])}
-        />
-      </label>
-
-      <label className="field">
-        <span className="field-label">
-          <i className="swatch pink" aria-hidden="true" />
-          Abajo
-        </span>
-        <input
-          value={names[0]}
-          maxLength={16}
-          autoComplete="off"
-          autoCapitalize="words"
-          enterKeyHint="done"
-          aria-label="Nombre de quien se sienta abajo"
-          onChange={(event) => onNames([event.target.value, names[1]])}
-        />
-      </label>
-
-      <div className="modes" role="radiogroup" aria-label="Tamaño del tablero">
-        <button
-          type="button"
-          role="radio"
-          aria-checked={mode === "rapido"}
-          className={`mode${mode === "rapido" ? " on" : ""}`}
-          onClick={() => onMode("rapido")}
-        >
-          <span className="mode-title">Rápido</span>
-          <span className="mode-detail">
-            {rapido} parejas{rapido === 8 ? " · 4×4" : ""}, al azar
-          </span>
-        </button>
-        <button
-          type="button"
-          role="radio"
-          aria-checked={mode === "todos"}
-          className={`mode${mode === "todos" ? " on" : ""}`}
-          onClick={() => onMode("todos")}
-        >
-          <span className="mode-title">Todos</span>
-          <span className="mode-detail">
-            {todos} parejas · {characters.length} personas
-          </span>
-        </button>
-      </div>
-
-      <p className="rules">Voltea dos cartas. Si coinciden, sumas un punto y juegas otra vez.</p>
-
-      <button type="submit" className="play">
-        Jugar
-      </button>
-      <p className="fine">Los dibujos son provisionales. Luego se cambian por sus fotos.</p>
-    </form>
+    </>
   );
 }

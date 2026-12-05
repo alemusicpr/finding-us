@@ -22,9 +22,9 @@ export type Character = {
 };
 
 export const characters: readonly Character[] = [
-  { id: "victoria", name: "Victoria", image: "/characters/victoria.png", color: "#E91E63", ink: "#FFFFFF", mark: "Vi" },
+  { id: "victoria", name: "Victoria", image: "/characters/victoria.webp", color: "#E91E63", ink: "#FFFFFF", mark: "Vi" },
   { id: "tulia", name: "Tulia", image: "/characters/tulia.png", color: "#00E5FF", ink: "#08343A", mark: "Tu" },
-  { id: "ale", name: "Ale", image: "/characters/ale.png", color: "#8A2BE2", ink: "#FFFFFF", mark: "Al" },
+  { id: "ale", name: "Ale", image: "/characters/ale.webp", color: "#8A2BE2", ink: "#FFFFFF", mark: "Al" },
   { id: "peggy", name: "Peggy", image: "/characters/peggy.png", color: "#FFB300", ink: "#3E2723", mark: "Pe" },
   { id: "julio", name: "Julio", image: "/characters/julio.png", color: "#F4511E", ink: "#FFFFFF", mark: "Ju" },
   { id: "danna", name: "Danna", image: "/characters/danna.png", color: "#1565C0", ink: "#FFFFFF", mark: "Da" },
