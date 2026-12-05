@@ -1,5 +1,6 @@
 import type { Lang } from "@/lib/i18n";
 import { copy } from "@/lib/i18n";
+import { Logo } from "./Logo";
 
 type Props = {
   lang: Lang;
@@ -17,10 +18,7 @@ export function CoverScreen({ lang, onLang, onStart }: Props) {
       <div className="cover-scrim" />
       <header className="cover-copy safe-top">
         <h1 className="logo">
-          <span className="logo-letter">
-            F<i className="santa-hat" aria-hidden="true" />
-          </span>
-          inding Us
+          <Logo size="cover" />
         </h1>
         <p>{text.merryFamily}</p>
       </header>

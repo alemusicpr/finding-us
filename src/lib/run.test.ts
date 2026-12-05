@@ -1,0 +1,80 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { characters } from "../data/characters";
+import { boardLayout, mulberry32 } from "./game";
+import { completePart, createRun, dealParts, flipRun, parseRun, startNextPart } from "./run";
+
+const PETS = ["mickey", "coco", "max", "bella", "cookie"];
+
+describe("dealParts", () => {
+  it("splits the family into 9, 9, and 10 with no repeats", () => {
+    const parts = dealParts(characters, mulberry32(4));
+    assert.deepEqual(
+      parts.map((part) => part.length),
+      [9, 9, 10],
+    );
+    const ids = parts.flat().map((character) => character.id);
+    assert.equal(new Set(ids).size, characters.length);
+    assert.equal(ids.length, characters.length);
+  });
+
+  it("mixes the pets across the three parts", () => {
+    for (let seed = 1; seed <= 12; seed += 1) {
+      const parts = dealParts(characters, mulberry32(seed));
+      const counts = parts.map((part) => part.filter((character) => PETS.includes(character.id)).length);
+      assert.equal(
+        counts.reduce((sum, count) => sum + count, 0),
+        PETS.length,
+      );
+      assert.equal(counts.every((count) => count >= 1 && count <= 2), true);
+    }
+  });
+
+  it("changes who is in each part when the game is new", () => {
+    const ids = (seed: number) => dealParts(characters, mulberry32(seed))[0]!.map((character) => character.id).sort();
+    assert.notDeepEqual(ids(1), ids(99));
+  });
+});
+
+describe("boardLayout", () => {
+  it("uses four columns for an 18-card and a 20-card part", () => {
+    assert.equal(boardLayout(18).columns, 4);
+    assert.equal(boardLayout(18).rows.reduce((sum, count) => sum + count, 0), 18);
+    assert.deepEqual(boardLayout(20).rows, [4, 4, 4, 4, 4]);
+  });
+});
+
+describe("a three-part run", () => {
+  it("moves to the next part without repeating a character", () => {
+    let run = createRun("ale", characters, mulberry32(6));
+    const first = new Set(run.parts[0]);
+    while (!run.matched.every(Boolean)) {
+      const groups = new Map<string, number[]>();
+      run.tiles.forEach((tile, index) => {
+        if (run.matched[index]) return;
+        const list = groups.get(tile.characterId) ?? [];
+        list.push(index);
+        groups.set(tile.characterId, list);
+      });
+      const pair = [...groups.values()][0]!;
+      run = flipRun(run, pair[0]!);
+      run = flipRun(run, pair[1]!);
+    }
+    run = completePart(run, 12000);
+    assert.equal(run.phase, "between");
+    run = startNextPart(run, mulberry32(8));
+    assert.equal(run.partIndex, 1);
+    assert.equal(run.phase, "play");
+    assert.equal(run.moves, 0);
+    assert.equal(run.finishedMoves > 0, true);
+    for (const tile of run.tiles) assert.equal(first.has(tile.characterId), false);
+  });
+
+  it("round-trips a saved run", () => {
+    const run = createRun("ale", characters, mulberry32(2));
+    const parsed = parseRun(JSON.stringify(run), characters.map((character) => character.id));
+    assert.equal(parsed?.partIndex, 0);
+    assert.equal(parsed?.tiles.length, 18);
+    assert.equal(parseRun("{", characters.map((character) => character.id)), null);
+  });
+});

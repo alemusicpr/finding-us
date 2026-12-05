@@ -7,11 +7,11 @@ const ids = ["victoria", "ale", "sam"];
 describe("parseSavedPlayer", () => {
   it("keeps a person who is still on the roster", () => {
     const raw = JSON.stringify({ id: "ale", mode: "todos" });
-    assert.deepEqual(parseSavedPlayer(raw, ids), { id: "ale", mode: "todos" });
+    assert.deepEqual(parseSavedPlayer(raw, ids), { id: "ale" });
   });
 
   it("rejects an unknown person and broken JSON", () => {
-    assert.equal(parseSavedPlayer(JSON.stringify({ id: "nadie", mode: "rapido" }), ids), null);
+    assert.equal(parseSavedPlayer(JSON.stringify({ id: "nadie" }), ids), null);
     assert.equal(parseSavedPlayer("nope", ids), null);
     assert.equal(parseSavedPlayer(null, ids), null);
   });
@@ -20,12 +20,12 @@ describe("parseSavedPlayer", () => {
 describe("parseBests", () => {
   it("keeps numeric records and drops junk", () => {
     const raw = JSON.stringify({
-      ale: { rapido: { moves: 12, ms: 65000 }, todos: { moves: -1, ms: 10 }, extra: 1 },
-      sam: { todos: { moves: 20, ms: 90000 } },
+      ale: { moves: 12, ms: 65000 },
+      sam: { moves: -1, ms: 10 },
+      extra: 1,
     });
     assert.deepEqual(parseBests(raw), {
-      ale: { rapido: { moves: 12, ms: 65000 } },
-      sam: { todos: { moves: 20, ms: 90000 } },
+      ale: { moves: 12, ms: 65000 },
     });
     assert.deepEqual(parseBests("nope"), {});
   });

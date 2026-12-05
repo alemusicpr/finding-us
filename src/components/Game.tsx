@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { characters, getCharacter } from "@/data/characters";
-import { randomSeed, type Mode } from "@/lib/game";
+import { mulberry32, randomSeed } from "@/lib/game";
 import { loadLang, saveLang, copy, type Lang } from "@/lib/i18n";
 import { loadPlayer, savePlayer } from "@/lib/players";
+import { clearRun, createRun, loadRun, saveRun, type RunState } from "@/lib/run";
 import { CoverScreen } from "./CoverScreen";
 import { PlayScreen } from "./PlayScreen";
 import { Pwa } from "./Pwa";
@@ -15,27 +16,25 @@ const rosterIds = characters.map((character) => character.id);
 
 export function Game() {
   const [playerId, setPlayerId] = useState<string | null>(null);
-  const [mode, setMode] = useState<Mode>("rapido");
-  const [seed, setSeed] = useState<number | null>(null);
+  const [run, setRun] = useState<RunState | null>(null);
+  const [playing, setPlaying] = useState(false);
   const [screen, setScreen] = useState<"cover" | "pick">("cover");
   const [lang, setLang] = useState<Lang>("es");
   const [hydrated, setHydrated] = useState(false);
+  const [resumePart, setResumePart] = useState<number | null>(null);
   const langTouched = useRef(false);
 
   useEffect(() => {
     const saved = loadPlayer(rosterIds);
-    if (saved) {
-      setPlayerId(saved.id);
-      setMode(saved.mode);
-    }
+    if (saved) setPlayerId(saved.id);
     if (!langTouched.current) setLang(loadLang());
     setHydrated(true);
   }, []);
 
   useEffect(() => {
     if (!hydrated || !playerId) return;
-    savePlayer({ id: playerId, mode });
-  }, [hydrated, playerId, mode]);
+    savePlayer({ id: playerId });
+  }, [hydrated, playerId]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -43,9 +42,38 @@ export function Game() {
     document.documentElement.lang = lang;
   }, [hydrated, lang]);
 
+  useEffect(() => {
+    if (!hydrated || !playerId || playing) return;
+    const existing = loadRun(playerId, rosterIds);
+    setResumePart(existing ? existing.partIndex + 1 : null);
+  }, [hydrated, playerId, playing]);
+
+  const onRun = useCallback((next: RunState) => {
+    setRun(next);
+    if (next.phase === "won") clearRun(next.playerId);
+    else saveRun(next);
+  }, []);
+
   function chooseLang(next: Lang) {
     langTouched.current = true;
     setLang(next);
+  }
+
+  function start() {
+    if (!playerId) return;
+    const existing = loadRun(playerId, rosterIds);
+    const next = existing ?? createRun(playerId, characters, mulberry32(randomSeed()));
+    if (!existing) saveRun(next);
+    setRun(next);
+    setPlaying(true);
+  }
+
+  function playAgain() {
+    if (!playerId) return;
+    clearRun(playerId);
+    const next = createRun(playerId, characters, mulberry32(randomSeed()));
+    saveRun(next);
+    setRun(next);
   }
 
   const player = playerId ? getCharacter(playerId) : null;
@@ -59,31 +87,28 @@ export function Game() {
         <p className="guard-title">{text.turnPhone}</p>
         <p>{text.turnPhoneDetail}</p>
       </div>
-      {screen === "cover" && seed === null ? (
+      {screen === "cover" && !playing ? (
         <CoverScreen lang={lang} onLang={chooseLang} onStart={() => setScreen("pick")} />
-      ) : seed === null || !player ? (
+      ) : !playing || !player || !run ? (
         <SetupScreen
           lang={lang}
           onLang={chooseLang}
           playerId={playerId}
-          mode={mode}
+          resumePart={resumePart}
           onPick={setPlayerId}
-          onMode={setMode}
-          onStart={() => {
-            if (playerId) setSeed(randomSeed());
-          }}
+          onStart={start}
         />
       ) : (
         <PlayScreen
-          key={seed}
+          key={run.id}
           lang={lang}
           onLang={chooseLang}
           player={player}
-          mode={mode}
-          seed={seed}
-          onAgain={() => setSeed(randomSeed())}
+          initialRun={run}
+          onRun={onRun}
+          onAgain={playAgain}
           onChangePlayer={() => {
-            setSeed(null);
+            setPlaying(false);
             setScreen("pick");
           }}
         />

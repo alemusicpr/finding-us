@@ -51,6 +51,10 @@ type Copy = {
   again: string;
   changePlayer: string;
   continue: string;
+  partOf: (part: number) => string;
+  partDone: (part: number) => string;
+  nextPart: string;
+  continuePart: (part: number) => string;
   install: string;
   installOk: string;
 };
@@ -84,6 +88,10 @@ const es: Copy = {
   again: "Jugar otra vez",
   changePlayer: "Cambiar jugador",
   continue: "Continuar",
+  partOf: (part) => `Parte ${part} de 3`,
+  partDone: (part) => `¡Parte ${part} completada!`,
+  nextPart: "Siguiente parte",
+  continuePart: (part) => `Continuar · Parte ${part}`,
   install: "Para instalarlo, toca Compartir y luego «Agregar a pantalla de inicio».",
   installOk: "Entendido",
 };
@@ -117,6 +125,10 @@ const en: Copy = {
   again: "Play again",
   changePlayer: "Change player",
   continue: "Continue",
+  partOf: (part) => `Part ${part} of 3`,
+  partDone: (part) => `Part ${part} complete!`,
+  nextPart: "Next part",
+  continuePart: (part) => `Continue · Part ${part}`,
   install: "To install it, tap Share, then “Add to Home Screen”.",
   installOk: "Got it",
 };

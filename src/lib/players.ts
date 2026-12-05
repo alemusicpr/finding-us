@@ -1,11 +1,8 @@
-import type { Mode } from "./game";
-
 export const PLAYER_STORAGE_KEY = "finding-us.player";
 export const BESTS_STORAGE_KEY = "finding-us.bests";
 
 export type SavedPlayer = {
   id: string;
-  mode: Mode;
 };
 
 export type Best = {
@@ -13,7 +10,7 @@ export type Best = {
   ms: number;
 };
 
-export type Bests = Record<string, Partial<Record<Mode, Best>>>;
+export type Bests = Record<string, Best>;
 
 export function parseSavedPlayer(raw: string | null, ids: readonly string[]): SavedPlayer | null {
   if (!raw) return null;
@@ -24,8 +21,7 @@ export function parseSavedPlayer(raw: string | null, ids: readonly string[]): Sa
     return null;
   }
   if (typeof data.id !== "string" || !ids.includes(data.id)) return null;
-  if (data.mode !== "rapido" && data.mode !== "todos") return null;
-  return { id: data.id, mode: data.mode };
+  return { id: data.id };
 }
 
 function isBest(value: unknown): value is Best {
@@ -45,13 +41,7 @@ export function parseBests(raw: string | null): Bests {
   if (!data || typeof data !== "object") return {};
   const bests: Bests = {};
   for (const [id, value] of Object.entries(data as Record<string, unknown>)) {
-    if (!value || typeof value !== "object") continue;
-    const entry: Partial<Record<Mode, Best>> = {};
-    for (const mode of ["rapido", "todos"] as const) {
-      const record = (value as Record<string, unknown>)[mode];
-      if (isBest(record)) entry[mode] = { moves: record.moves, ms: record.ms };
-    }
-    if (entry.rapido || entry.todos) bests[id] = entry;
+    if (isBest(value)) bests[id] = { moves: value.moves, ms: value.ms };
   }
   return bests;
 }
@@ -94,9 +84,9 @@ export function loadBests(): Bests {
   }
 }
 
-export function saveBest(playerId: string, mode: Mode, best: Best): void {
+export function saveBest(playerId: string, best: Best): void {
   const all = loadBests();
-  all[playerId] = { ...all[playerId], [mode]: best };
+  all[playerId] = best;
   try {
     localStorage.setItem(BESTS_STORAGE_KEY, JSON.stringify(all));
   } catch {

@@ -1,6 +1,4 @@
-import { characters, type Character } from "../data/characters";
-
-export type Mode = "rapido" | "todos";
+import type { Character } from "../data/characters";
 
 export type Tile = {
   key: string;
@@ -75,22 +73,9 @@ export function randomSeed(): number {
   return Math.floor(Math.random() * 0xffffffff);
 }
 
-export function pairCount(mode: Mode, rosterLength = characters.length): number {
-  if (mode === "rapido") return Math.min(8, rosterLength);
-  return rosterLength;
-}
-
-/** Rápido is any 8 people. Todos shuffles the whole roster, placeholders included. */
-export function pickRoster(mode: Mode, roster: readonly Character[], rng: () => number): Character[] {
-  if (mode === "rapido") {
-    return shuffle(roster, rng).slice(0, pairCount(mode, roster.length));
-  }
-  return shuffle(roster, rng);
-}
-
-/** Four columns for a short board. Seven columns (8 rows at 56 cards) for the full family. */
+/** Four columns for a part board (18 or 20 cards). Wider boards keep seven. */
 export function boardLayout(cardCount: number): { columns: number; rows: number[] } {
-  if (cardCount <= 16) return { columns: 4, rows: rowPattern(cardCount) };
+  if (cardCount <= 20) return { columns: 4, rows: rowPattern(cardCount) };
   const columns = 7;
   const rows: number[] = [];
   let left = cardCount;
@@ -102,14 +87,9 @@ export function boardLayout(cardCount: number): { columns: number; rows: number[
   return { columns, rows };
 }
 
-export function createGame(
-  mode: Mode,
-  rng: () => number = Math.random,
-  roster: readonly Character[] = characters,
-): GameState {
-  const picked = pickRoster(mode, roster, rng);
+export function createGame(roster: readonly Character[], rng: () => number = Math.random): GameState {
   const tiles = shuffle(
-    picked.flatMap((character) => [
+    roster.flatMap((character) => [
       { key: `${character.id}-a`, characterId: character.id },
       { key: `${character.id}-b`, characterId: character.id },
     ]),
