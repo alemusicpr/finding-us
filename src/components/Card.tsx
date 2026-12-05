@@ -36,7 +36,10 @@ export function Card({ character, faceUp, matched, tilt, disabled, lang, onFlip 
         <span className="face back" aria-hidden="true">
           <span className="ribbon ribbon-v" />
           <span className="ribbon ribbon-h" />
-          <span className="bow" />
+          <span className="bow">
+            <span className="bow-loop left" />
+            <span className="bow-loop right" />
+          </span>
         </span>
         <span className="face front">
           <span className="clip">
