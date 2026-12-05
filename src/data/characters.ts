@@ -61,13 +61,13 @@ const roster = [
   { id: "madeleine", name: "Madeleine", image: "/characters/madeleine.webp", mark: "Md" },
   { id: "coco", name: "Coco", image: "/characters/coco.webp", mark: "Cc" },
   { id: "max", name: "Max", image: "/characters/max.webp", mark: "Mx" },
-  { id: "isa", name: "Isa", image: "/characters/isa.webp?v=2", mark: "Is" },
+  { id: "isa", name: "Isa", image: "/characters/isa.webp", mark: "Is" },
   { id: "tono", name: "Toño", image: "/characters/tono.webp", mark: "To" },
 ] as const;
 
 export const characters: readonly Character[] = roster.map((person, index) => {
   const tile = TILES[index % TILES.length]!;
-  return { ...person, color: tile.color, ink: tile.ink, portrait: true };
+  return { ...person, image: `${person.image}?v=3`, color: tile.color, ink: tile.ink, portrait: true };
 });
 
 const byId = new Map(characters.map((character) => [character.id, character]));

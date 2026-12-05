@@ -140,8 +140,8 @@ img {
 /* Picker ------------------------------------------------------------------ */
 
 .avatar-tile {
-  display: grid;
-  place-items: center;
+  position: relative;
+  display: block;
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
@@ -149,12 +149,17 @@ img {
   background: var(--red);
 }
 
-.avatar {
-  display: block;
-  width: 86%;
-  height: 86%;
-  object-fit: contain;
-  object-position: center;
+/* Sit the cutout on the bottom edge. A little extra scale crops the
+   rounded shoulder so the portrait reads as planted in the tile. */
+.avatar,
+.clip img {
+  position: absolute;
+  left: -6%;
+  bottom: -9%;
+  width: 112%;
+  height: 112%;
+  object-fit: cover;
+  object-position: center bottom;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -162,6 +167,8 @@ img {
 }
 
 .avatar-fallback {
+  display: grid;
+  place-items: center;
   font-weight: 700;
   font-size: 1.1rem;
 }
@@ -580,6 +587,17 @@ img {
   transition: visibility 0s linear 0.24s;
 }
 
+/* The front is pre-rotated, so Safari still paints it on a face-down card. */
+.card-btn.is-up .face.front {
+  visibility: visible;
+  transition: visibility 0s linear 0.24s;
+}
+
+.card-btn:not(.is-up) .face.front {
+  visibility: hidden;
+  transition: visibility 0s linear 0.24s;
+}
+
 .card-btn:active .inner {
   transform: rotate(var(--tilt)) rotateY(var(--ry)) scale(0.96);
 }
@@ -606,6 +624,8 @@ img {
     0 5px 0 rgba(0, 0, 0, 0.24);
 }
 
+.face.front,
+.face.front *,
 .face.back,
 .face.back * {
   -webkit-backface-visibility: hidden;
@@ -693,15 +713,11 @@ img {
   border-radius: inherit;
 }
 
-.clip img,
 .fallback {
   position: absolute;
-  inset: 7%;
-  width: 86%;
-  height: 86%;
-  object-fit: contain;
-  object-position: center;
-  background: transparent;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .fallback {
