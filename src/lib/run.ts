@@ -2,7 +2,7 @@ import { characters, getCharacter, type Character } from "../data/characters";
 import { createGame, flip, randomSeed, resolveMismatch, shuffle, type GameState, type Tile } from "./game";
 import type { PoolKind } from "./messages";
 
-export const PART_SIZES = [9, 9, 10] as const;
+export const PART_SIZES = [10, 10, 9] as const;
 export const RUNS_STORAGE_KEY = "finding-us.runs";
 
 const PETS = new Set(["mickey", "coco", "max", "bella", "cookie"]);

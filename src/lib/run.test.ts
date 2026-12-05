@@ -7,12 +7,13 @@ import { completePart, createRun, dealParts, flipRun, parseRun, startNextPart } 
 const PETS = ["mickey", "coco", "max", "bella", "cookie"];
 
 describe("dealParts", () => {
-  it("splits the family into 9, 9, and 10 with no repeats", () => {
+  it("splits the family into 10, 10, and 9 with no repeats", () => {
     const parts = dealParts(characters, mulberry32(4));
     assert.deepEqual(
       parts.map((part) => part.length),
-      [9, 9, 10],
+      [10, 10, 9],
     );
+    assert.equal(parts.flat().some((character) => character.id === "isa"), true);
     const ids = parts.flat().map((character) => character.id);
     assert.equal(new Set(ids).size, characters.length);
     assert.equal(ids.length, characters.length);
@@ -74,7 +75,31 @@ describe("a three-part run", () => {
     const run = createRun("ale", characters, mulberry32(2));
     const parsed = parseRun(JSON.stringify(run), characters.map((character) => character.id));
     assert.equal(parsed?.partIndex, 0);
-    assert.equal(parsed?.tiles.length, 18);
+    assert.equal(parsed?.tiles.length, 20);
     assert.equal(parseRun("{", characters.map((character) => character.id)), null);
+  });
+
+  it("drops a saved game dealt for the old 28-person split", () => {
+    const previous = characters.filter((character) => character.id !== "isa").map((character) => character.id);
+    const parts = [previous.slice(0, 9), previous.slice(9, 18), previous.slice(18)];
+    const raw = JSON.stringify({
+      id: 1,
+      playerId: "ale",
+      parts,
+      partIndex: 1,
+      phase: "play",
+      finishedMoves: 12,
+      finishedMs: 40000,
+      tiles: parts[1]!.flatMap((id) => [
+        { key: `${id}-a`, characterId: id },
+        { key: `${id}-b`, characterId: id },
+      ]),
+      matched: Array.from({ length: 18 }, () => false),
+      moves: 3,
+      elapsedMs: 1000,
+      lastMatchId: null,
+      used: {},
+    });
+    assert.equal(parseRun(raw, characters.map((character) => character.id)), null);
   });
 });

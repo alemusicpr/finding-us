@@ -7,7 +7,7 @@ The title stays **Finding Us**. Spanish is the default, and the cover also offer
 ## Play
 
 1. The cover says feliz Navidad. Pick **Español** or **English**, then **Empezar a jugar** / **Start playing**. That opens the family grid. The last person is remembered and highlighted, and you can pick someone else before you play. A small ES/EN switch stays in the header.
-2. There is one game in three parts. Together they use every family member once: 9 pairs, then 9, then 10. Who lands in which part is shuffled each new game, and the pets are mixed across the parts.
+2. There is one game in three parts. Together they use every family member once: 10 pairs, then 10, then 9. Who lands in which part is shuffled each new game, and the pets are mixed across the parts.
 3. Flip two cards. A match stays up. Otherwise they turn back over. Each pair you try counts as one move. When a part is clear, **Siguiente parte** / **Next part** deals the next board. Closing the page and coming back resumes the part you were on.
 4. After part 3, the win screen shows your total moves, your total time, and your personal best for the whole game. **Jugar otra vez** deals a new three-part game. **Cambiar jugador** goes back to the family grid.
 
@@ -63,4 +63,4 @@ python3 scripts/make-avatars.py
 
 ## Roster
 
-Victoria, Tulia, Ale, Peggy, Julio, Danna, Lauren, Sam, Mickey, Cookie, Bella, Violet, Delilah, Santiago, Claudia, Pedro, Stephany, Mateo, Julio Mario, Rudy, Camila, Piedad, Germán, Thalia, David, Madeleine, Coco, Max.
+Victoria, Tulia, Ale, Peggy, Julio, Danna, Lauren, Sam, Mickey, Cookie, Bella, Violet, Delilah, Santiago, Claudia, Pedro, Stephany, Mateo, Julio Mario, Rudy, Camila, Piedad, Germán, Thalia, David, Madeleine, Coco, Max, Isa.

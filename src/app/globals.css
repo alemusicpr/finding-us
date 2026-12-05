@@ -823,10 +823,12 @@ img {
   --cols: 3;
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* Six tracks draw three equal columns and let a short last row sit in the center. */
+  grid-template-columns: repeat(6, 1fr);
   align-content: start;
   justify-items: center;
-  gap: 14px 10px;
+  column-gap: 0;
+  row-gap: 14px;
   overflow: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -835,8 +837,9 @@ img {
 }
 
 .solo-grid .pick {
-  width: 100%;
-  max-width: 148px;
+  grid-column: span 2;
+  width: calc(100% - 12px);
+  max-width: none;
   gap: 4px;
 }
 
@@ -845,21 +848,16 @@ img {
   line-height: 1.15;
 }
 
-/* A short last row sits in the middle instead of the left edge. */
 .solo-grid .pick:last-child:nth-child(3n + 1) {
-  grid-column: 2;
+  grid-column: 3 / span 2;
 }
 
 .solo-grid .pick:nth-last-child(2):nth-child(3n + 1) {
-  grid-column: 1 / 2;
-  justify-self: end;
-  width: min(100%, 148px);
+  grid-column: 2 / span 2;
 }
 
 .solo-grid .pick:last-child:nth-child(3n + 2) {
-  grid-column: 2 / 3;
-  justify-self: start;
-  width: min(100%, 148px);
+  grid-column: 4 / span 2;
 }
 
 .solo-grid .pick.on .avatar {
