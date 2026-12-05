@@ -2,19 +2,20 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { characters } from "../data/characters";
 import { boardLayout, mulberry32 } from "./game";
-import { completePart, createRun, dealParts, flipRun, parseRun, startNextPart } from "./run";
+import { completePart, createRun, dealParts, parseRun, searchRun, selectRun, startNextPart } from "./run";
 
 const PETS = ["mickey", "coco", "max", "bella", "cookie"];
 
 describe("dealParts", () => {
-  it("splits the family into 10, 10, and 9 with no repeats", () => {
+  it("splits the family into 10, 10, and 10 with no repeats", () => {
     const parts = dealParts(characters, mulberry32(4));
     assert.deepEqual(
       parts.map((part) => part.length),
-      [10, 10, 9],
+      [10, 10, 10],
     );
-    assert.equal(parts.flat().some((character) => character.id === "isa"), true);
     const ids = parts.flat().map((character) => character.id);
+    assert.equal(ids.includes("isa"), true);
+    assert.equal(ids.includes("tono"), true);
     assert.equal(new Set(ids).size, characters.length);
     assert.equal(ids.length, characters.length);
   });
@@ -58,8 +59,10 @@ describe("a three-part run", () => {
         groups.set(tile.characterId, list);
       });
       const pair = [...groups.values()][0]!;
-      run = flipRun(run, pair[0]!);
-      run = flipRun(run, pair[1]!);
+      const shown = pair.find((index) => run.revealed[index])!;
+      const hidden = pair.find((index) => !run.revealed[index])!;
+      run = selectRun(run, shown);
+      run = searchRun(run, hidden);
     }
     run = completePart(run, 12000);
     assert.equal(run.phase, "between");
@@ -79,10 +82,11 @@ describe("a three-part run", () => {
     assert.equal(parseRun("{", characters.map((character) => character.id)), null);
   });
 
-  it("drops a saved game dealt for the old 28-person split", () => {
-    const previous = characters.filter((character) => character.id !== "isa").map((character) => character.id);
+  it("drops a saved game from an older version", () => {
+    const previous = characters.filter((character) => character.id !== "isa" && character.id !== "tono").map((character) => character.id);
     const parts = [previous.slice(0, 9), previous.slice(9, 18), previous.slice(18)];
     const raw = JSON.stringify({
+      version: 2,
       id: 1,
       playerId: "ale",
       parts,

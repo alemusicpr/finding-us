@@ -25,8 +25,8 @@ describe("hintChoices", () => {
     ];
     const es = hintChoices(spots, 7, 8, "family", "es").map((choice) => choice.text);
     const en = hintChoices(spots, 7, 8, "family", "en").map((choice) => choice.text);
-    assert.equal(es.includes("¡Psst! Una de mis cartas está en la fila 3"), true);
-    assert.equal(en.includes("Psst! One of my cards is in row 3"), true);
+    assert.equal(es.includes("¡Psst! Mi carta escondida está en la fila 3"), true);
+    assert.equal(en.includes("Psst! My hidden card is in row 3"), true);
     assert.equal(es.includes("Estoy escondido en la columna de la orilla derecha"), true);
     assert.equal(en.includes("I am hiding in the column on the right edge"), true);
     assert.equal(es.some((line) => line.includes("fila 1")), false);

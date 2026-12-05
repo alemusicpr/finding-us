@@ -56,11 +56,11 @@ describe("pickMessage", () => {
     assert.equal(fillMessage(sequence[0] ?? "", "Ale"), "Hola Ale");
   });
 
-  it("covers a full 29-person game without repeating a family line", () => {
+  it("covers a full 30-person game without repeating a family line", () => {
     for (const lang of langs) {
       const pool = messagePool("victoria", "ale", lang);
       const used: string[] = [];
-      for (let pair = 0; pair < 29; pair += 1) {
+      for (let pair = 0; pair < 30; pair += 1) {
         const line = pickMessage(pool, used, () => 0.5);
         assert.equal(used.includes(line), false);
         used.push(line);

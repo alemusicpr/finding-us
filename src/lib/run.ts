@@ -1,8 +1,9 @@
 import { characters, getCharacter, type Character } from "../data/characters";
-import { createGame, flip, randomSeed, resolveMismatch, shuffle, type GameState, type Tile } from "./game";
+import { createGame, randomSeed, resolveMismatch, searchCard, selectCard, shuffle, type GameState, type Tile } from "./game";
 import type { PoolKind } from "./messages";
 
-export const PART_SIZES = [10, 10, 9] as const;
+export const PART_SIZES = [10, 10, 10] as const;
+export const RUN_VERSION = 3;
 export const RUNS_STORAGE_KEY = "finding-us.runs";
 
 const PETS = new Set(["mickey", "coco", "max", "bella", "cookie"]);
@@ -10,6 +11,7 @@ const PETS = new Set(["mickey", "coco", "max", "bella", "cookie"]);
 export type RunPhase = "play" | "between" | "won";
 
 export type RunState = {
+  version: typeof RUN_VERSION;
   id: number;
   playerId: string;
   parts: string[][];
@@ -18,13 +20,16 @@ export type RunState = {
   finishedMoves: number;
   finishedMs: number;
   tiles: Tile[];
-  open: number[];
+  revealed: boolean[];
+  selected: number | null;
+  peek: number | null;
   matched: boolean[];
   moves: number;
   elapsedMs: number;
   lastMatchId: string | null;
   locked: boolean;
   mismatchId: number;
+  promptId: number;
   used: Partial<Record<PoolKind, number[]>>;
 };
 
@@ -62,6 +67,7 @@ export function createRun(playerId: string, roster: readonly Character[], rng: (
     rng,
   );
   return {
+    version: RUN_VERSION,
     id: randomSeed(),
     playerId,
     parts,
@@ -70,13 +76,16 @@ export function createRun(playerId: string, roster: readonly Character[], rng: (
     finishedMoves: 0,
     finishedMs: 0,
     tiles: game.tiles,
-    open: [],
+    revealed: game.revealed,
+    selected: null,
+    peek: null,
     matched: game.matched,
     moves: 0,
     elapsedMs: 0,
     lastMatchId: null,
     locked: false,
     mismatchId: 0,
+    promptId: 0,
     used: {},
   };
 }
@@ -84,36 +93,53 @@ export function createRun(playerId: string, roster: readonly Character[], rng: (
 function asGame(run: RunState): GameState {
   return {
     tiles: run.tiles,
-    open: run.open,
+    revealed: run.revealed,
+    selected: run.selected,
+    peek: run.peek,
     matched: run.matched,
     moves: run.moves,
     lastMatchId: run.lastMatchId,
     locked: run.locked,
     over: run.phase !== "play",
     mismatchId: run.mismatchId,
+    promptId: run.promptId,
   };
 }
 
-export function flipRun(run: RunState, index: number): RunState {
-  const current = asGame(run);
-  const next = flip(current, index);
-  if (next === current) return run;
+function fromGame(run: RunState, next: GameState): RunState {
   return {
     ...run,
-    open: next.open,
+    revealed: next.revealed,
+    selected: next.selected,
+    peek: next.peek,
     matched: next.matched,
     moves: next.moves,
     lastMatchId: next.lastMatchId,
     locked: next.locked,
     mismatchId: next.mismatchId,
+    promptId: next.promptId,
   };
+}
+
+export function selectRun(run: RunState, index: number): RunState {
+  const current = asGame(run);
+  const next = selectCard(current, index);
+  if (next === current) return run;
+  return fromGame(run, next);
+}
+
+export function searchRun(run: RunState, index: number): RunState {
+  const current = asGame(run);
+  const next = searchCard(current, index);
+  if (next === current) return run;
+  return fromGame(run, next);
 }
 
 export function resolveRun(run: RunState): RunState {
   const current = asGame(run);
   const next = resolveMismatch(current);
   if (next === current) return run;
-  return { ...run, open: next.open, locked: next.locked };
+  return fromGame(run, next);
 }
 
 export function completePart(run: RunState, ms: number): RunState {
@@ -122,7 +148,8 @@ export function completePart(run: RunState, ms: number): RunState {
     ...run,
     elapsedMs: ms,
     phase: run.partIndex < PART_SIZES.length - 1 ? "between" : "won",
-    open: [],
+    selected: null,
+    peek: null,
     locked: false,
   };
 }
@@ -143,13 +170,16 @@ export function startNextPart(run: RunState, rng: () => number): RunState {
     finishedMoves: run.finishedMoves + run.moves,
     finishedMs: run.finishedMs + run.elapsedMs,
     tiles: game.tiles,
-    open: [],
+    revealed: game.revealed,
+    selected: null,
+    peek: null,
     matched: game.matched,
     moves: 0,
     elapsedMs: 0,
     lastMatchId: null,
     locked: false,
     mismatchId: 0,
+    promptId: 0,
   };
 }
 
@@ -166,6 +196,7 @@ export function parseRun(raw: string | null, ids: readonly string[]): RunState |
     return null;
   }
   const known = new Set(ids);
+  if (data.version !== RUN_VERSION) return null;
   if (typeof data.playerId !== "string" || !known.has(data.playerId)) return null;
   if (!Array.isArray(data.parts) || data.parts.length !== PART_SIZES.length) return null;
   const seen = new Set<string>();
@@ -196,11 +227,19 @@ export function parseRun(raw: string | null, ids: readonly string[]): RunState |
   if (!Array.isArray(data.matched) || data.matched.length !== data.tiles.length || data.matched.some((item) => typeof item !== "boolean")) {
     return null;
   }
+  if (!Array.isArray(data.revealed) || data.revealed.length !== data.tiles.length || data.revealed.some((item) => typeof item !== "boolean")) {
+    return null;
+  }
+  for (const [id, count] of counts) {
+    const shown = data.tiles.filter((tile, index) => tile.characterId === id && data.revealed?.[index]).length;
+    if (count === 2 && shown !== 1) return null;
+  }
   if (typeof data.moves !== "number" || data.moves < 0) return null;
   if (typeof data.elapsedMs !== "number" || data.elapsedMs < 0) return null;
   if (typeof data.finishedMoves !== "number" || data.finishedMoves < 0) return null;
   if (typeof data.finishedMs !== "number" || data.finishedMs < 0) return null;
   return {
+    version: RUN_VERSION,
     id: typeof data.id === "number" ? data.id : 1,
     playerId: data.playerId,
     parts: data.parts as string[][],
@@ -209,13 +248,16 @@ export function parseRun(raw: string | null, ids: readonly string[]): RunState |
     finishedMoves: data.finishedMoves,
     finishedMs: data.finishedMs,
     tiles: data.tiles as Tile[],
-    open: [],
+    revealed: data.revealed as boolean[],
+    selected: typeof data.selected === "number" && data.revealed[data.selected] && !data.matched[data.selected] ? data.selected : null,
+    peek: null,
     matched: data.matched as boolean[],
     moves: data.moves,
     elapsedMs: data.elapsedMs,
     lastMatchId: typeof data.lastMatchId === "string" ? data.lastMatchId : null,
     locked: false,
     mismatchId: typeof data.mismatchId === "number" ? data.mismatchId : 0,
+    promptId: typeof data.promptId === "number" ? data.promptId : 0,
     used: data.used && typeof data.used === "object" ? data.used : {},
   };
 }

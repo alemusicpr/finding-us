@@ -9,21 +9,28 @@ type Props = {
   character: Character;
   faceUp: boolean;
   matched: boolean;
+  selected?: boolean;
   tilt: number;
   disabled: boolean;
   lang: Lang;
   onFlip: () => void;
 };
 
-export function Card({ character, faceUp, matched, tilt, disabled, lang, onFlip }: Props) {
+export function Card({ character, faceUp, matched, selected = false, tilt, disabled, lang, onFlip }: Props) {
   const [broken, setBroken] = useState(false);
   const text = copy(lang);
-  const label = faceUp ? (matched ? text.matchedCard(character.name) : character.name) : text.faceDown;
+  const label = faceUp
+    ? matched
+      ? text.matchedCard(character.name)
+      : selected
+        ? text.selectedCard(character.name)
+        : character.name
+    : text.faceDown;
 
   return (
     <button
       type="button"
-      className={`card-btn${faceUp ? " is-up" : ""}`}
+      className={`card-btn${faceUp ? " is-up" : ""}${selected ? " is-selected" : ""}`}
       style={{ "--tilt": `${tilt}deg` } as CSSProperties}
       onClick={() => {
         if (!disabled) onFlip();

@@ -53,6 +53,7 @@ export const characters: readonly Character[] = [
   { id: "coco", name: "Coco", image: "/characters/coco.webp", color: "#4E342E", ink: "#FFFFFF", mark: "Cc", portrait: true },
   { id: "max", name: "Max", image: "/characters/max.webp", color: "#0277BD", ink: "#FFFFFF", mark: "Mx", portrait: true },
   { id: "isa", name: "Isa", image: "/characters/isa.webp?v=2", color: "#00838F", ink: "#FFFFFF", mark: "Is", portrait: true },
+  { id: "tono", name: "Toño", image: "/characters/tono.webp", color: "#546E7A", ink: "#FFFFFF", mark: "To", portrait: true },
 ];
 
 const byId = new Map(characters.map((character) => [character.id, character]));

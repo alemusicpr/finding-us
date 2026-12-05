@@ -57,6 +57,8 @@ type Copy = {
   continuePart: (part: number) => string;
   install: string;
   installOk: string;
+  pickRevealed: string;
+  selectedCard: (name: string) => string;
 };
 
 const es: Copy = {
@@ -65,7 +67,7 @@ const es: Copy = {
   language: "Idioma",
   turnPhone: "Gira el teléfono",
   turnPhoneDetail: "Finding Us se juega en vertical.",
-  intro: "Es el juego de nuestra familia. Escoge quién eres.",
+  intro: "Escoge quién eres.",
   boardSize: "Tamaño del tablero",
   quick: "Rápido",
   all: "Todos",
@@ -94,6 +96,8 @@ const es: Copy = {
   continuePart: (part) => `Continuar · Parte ${part}`,
   install: "Para instalarlo, toca Compartir y luego «Agregar a pantalla de inicio».",
   installOk: "Entendido",
+  pickRevealed: "Primero escoge una tarjeta descubierta",
+  selectedCard: (name) => `${name}, seleccionada`,
 };
 
 const en: Copy = {
@@ -102,7 +106,7 @@ const en: Copy = {
   language: "Language",
   turnPhone: "Turn your phone",
   turnPhoneDetail: "Finding Us is played upright.",
-  intro: "Finding Us is our family's game. Choose who you are.",
+  intro: "Choose who you are.",
   boardSize: "Board size",
   quick: "Quick",
   all: "All",
@@ -131,6 +135,8 @@ const en: Copy = {
   continuePart: (part) => `Continue · Part ${part}`,
   install: "To install it, tap Share, then “Add to Home Screen”.",
   installOk: "Got it",
+  pickRevealed: "First pick a revealed card",
+  selectedCard: (name) => `${name}, selected`,
 };
 
 export function copy(lang: Lang): Copy {

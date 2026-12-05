@@ -7,10 +7,14 @@ export type Tile = {
 
 export type GameState = {
   tiles: Tile[];
-  /** Indices face up and not yet matched. Length 0, 1, or 2. */
-  open: number[];
+  /** One card of each pair starts face up and stays up until the pair is matched. */
+  revealed: boolean[];
+  /** Revealed card the player is trying to match. */
+  selected: number | null;
+  /** Face-down card briefly shown after a wrong guess. */
+  peek: number | null;
   matched: boolean[];
-  /** Pair attempts. Turning a second card counts as one move. */
+  /** Pair attempts. Guessing a face-down card counts as one move. */
   moves: number;
   /** Character id of the latest match, so the celebration knows who was found. */
   lastMatchId: string | null;
@@ -18,6 +22,8 @@ export type GameState = {
   over: boolean;
   /** Bumps every time a mismatch starts, so the flip-back timer can key off it. */
   mismatchId: number;
+  /** Bumps when a hidden card is tapped before anything is selected. */
+  promptId: number;
 };
 
 /** Rows of at most 4. A short final row is balanced with the one above it. */
@@ -96,54 +102,71 @@ export function createGame(roster: readonly Character[], rng: () => number = Mat
     rng,
   );
   const n = tiles.length;
+  const copies = new Map<string, number[]>();
+  tiles.forEach((tile, index) => {
+    const list = copies.get(tile.characterId) ?? [];
+    list.push(index);
+    copies.set(tile.characterId, list);
+  });
+  const revealed = Array.from({ length: n }, () => false);
+  for (const indexes of copies.values()) {
+    const choice = indexes[Math.floor(rng() * indexes.length)] ?? indexes[0]!;
+    revealed[choice] = true;
+  }
   return {
     tiles,
-    open: [],
+    revealed,
+    selected: null,
+    peek: null,
     matched: Array.from({ length: n }, () => false),
     moves: 0,
     lastMatchId: null,
     locked: false,
     over: false,
     mismatchId: 0,
+    promptId: 0,
   };
 }
 
-export function flip(state: GameState, index: number): GameState {
+export function selectCard(state: GameState, index: number): GameState {
+  if (state.over) return state;
+  if (index < 0 || index >= state.tiles.length) return state;
+  if (!state.revealed[index] || state.matched[index]) return state;
+  if (state.selected === index) return state;
+  return { ...state, selected: index };
+}
+
+export function searchCard(state: GameState, index: number): GameState {
   if (state.locked || state.over) return state;
   if (index < 0 || index >= state.tiles.length) return state;
-  if (state.matched[index] || state.open.includes(index)) return state;
-  if (state.open.length >= 2) return state;
+  if (state.matched[index] || state.revealed[index]) return state;
+  if (state.selected == null) return { ...state, promptId: state.promptId + 1 };
 
-  const open = [...state.open, index];
-  if (open.length < 2) {
-    return { ...state, open };
-  }
-
-  const [first, second] = open as [number, number];
+  const chosen = state.selected;
   const moves = state.moves + 1;
-  const same = state.tiles[first]!.characterId === state.tiles[second]!.characterId;
+  const same = state.tiles[chosen]!.characterId === state.tiles[index]!.characterId;
   if (!same) {
-    return { ...state, open, moves, locked: true, mismatchId: state.mismatchId + 1 };
+    return { ...state, peek: index, moves, locked: true, mismatchId: state.mismatchId + 1 };
   }
 
   const matched = state.matched.slice();
-  matched[first] = true;
-  matched[second] = true;
-  const over = matched.every(Boolean);
+  matched[chosen] = true;
+  matched[index] = true;
   return {
     ...state,
-    open: [],
     matched,
+    selected: null,
+    peek: null,
     moves,
-    over,
+    over: matched.every(Boolean),
     locked: false,
-    lastMatchId: state.tiles[first]!.characterId,
+    lastMatchId: state.tiles[chosen]!.characterId,
   };
 }
 
 export function resolveMismatch(state: GameState): GameState {
   if (!state.locked) return state;
-  return { ...state, open: [], locked: false };
+  return { ...state, peek: null, locked: false };
 }
 
 /** Stable, slight rotations so the board feels hand-laid without shifting on re-render. */

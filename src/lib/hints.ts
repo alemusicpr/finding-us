@@ -21,7 +21,7 @@ const DOGS = new Set(["mickey", "coco", "max", "bella"]);
 const LINES: Record<Lang, Record<HintVoice, Record<HintKind, string>>> = {
   es: {
     family: {
-      row: "¡Psst! Una de mis cartas está en la fila {row}",
+      row: "¡Psst! Mi carta escondida está en la fila {row}",
       col: "Búscame en la columna {col}",
       right: "Estoy escondido en la columna de la orilla derecha",
       left: "Estoy escondido en la columna de la orilla izquierda",
@@ -30,7 +30,7 @@ const LINES: Record<Lang, Record<HintVoice, Record<HintKind, string>>> = {
       top: "Búscame en la mitad de arriba 🎄",
     },
     dog: {
-      row: "¡Guau! Olfateé mi carta en la fila {row}",
+      row: "¡Guau! Olfateé mi carta escondida en la fila {row}",
       col: "¡Guau! También estoy en la columna {col} 🐶",
       right: "¡Guau! Estoy en la orilla derecha 🐶",
       left: "¡Guau! Estoy en la orilla izquierda 🐶",
@@ -39,7 +39,7 @@ const LINES: Record<Lang, Record<HintVoice, Record<HintKind, string>>> = {
       top: "¡Guau! Búscame en la mitad de arriba 🐶",
     },
     dragon: {
-      row: "¡Psst! Mi carta toma el sol en la fila {row} 🦎",
+      row: "¡Psst! Mi carta escondida toma el sol en la fila {row} 🦎",
       col: "Búscame tomando el sol en la columna {col} 🦎",
       right: "Estoy escondido en la orilla derecha, al sol 🦎",
       left: "Estoy escondido en la orilla izquierda, al sol 🦎",
@@ -50,7 +50,7 @@ const LINES: Record<Lang, Record<HintVoice, Record<HintKind, string>>> = {
   },
   en: {
     family: {
-      row: "Psst! One of my cards is in row {row}",
+      row: "Psst! My hidden card is in row {row}",
       col: "Look for me in column {col}",
       right: "I am hiding in the column on the right edge",
       left: "I am hiding in the column on the left edge",
@@ -59,7 +59,7 @@ const LINES: Record<Lang, Record<HintVoice, Record<HintKind, string>>> = {
       top: "Look for me in the top half 🎄",
     },
     dog: {
-      row: "Woof! I sniffed my card out on row {row}",
+      row: "Woof! I sniffed my hidden card on row {row}",
       col: "Woof! I am also in column {col} 🐶",
       right: "Woof! I am on the right edge 🐶",
       left: "Woof! I am on the left edge 🐶",
@@ -68,7 +68,7 @@ const LINES: Record<Lang, Record<HintVoice, Record<HintKind, string>>> = {
       top: "Woof! Look for me in the top half 🐶",
     },
     dragon: {
-      row: "Psst! My card is sunning on row {row} 🦎",
+      row: "Psst! My hidden card is sunning on row {row} 🦎",
       col: "Look for me sunning in column {col} 🦎",
       right: "I am hiding on the right edge, in the sun 🦎",
       left: "I am hiding on the left edge, in the sun 🦎",
@@ -107,6 +107,16 @@ export function spotsFor(
     }
   });
   return spots;
+}
+
+export function spotAt(index: number, rows: readonly number[]): Spot {
+  let cursor = 0;
+  for (let row = 0; row < rows.length; row += 1) {
+    const count = rows[row] ?? 0;
+    if (index < cursor + count) return { row: row + 1, col: index - cursor + 1 };
+    cursor += count;
+  }
+  return { row: 1, col: 1 };
 }
 
 export function pickHints(spots: readonly Spot[], columns: number, rowCount: number, voice: HintVoice): HintPick[] {

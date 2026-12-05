@@ -4,9 +4,10 @@ import { characters } from "../data/characters";
 import {
   boardLayout,
   createGame,
-  flip,
   mulberry32,
   resolveMismatch,
+  searchCard,
+  selectCard,
   rowPattern,
 } from "./game";
 
@@ -45,57 +46,70 @@ describe("createGame", () => {
     for (const tile of game.tiles) counts.set(tile.characterId, (counts.get(tile.characterId) ?? 0) + 1);
     assert.equal(counts.size, 8);
     for (const n of counts.values()) assert.equal(n, 2);
+    for (const indexes of copies(game)) {
+      const shown = indexes.filter((index) => game.revealed[index]);
+      assert.equal(shown.length, 1);
+    }
   });
 });
 
-describe("flip", () => {
-  it("counts one move per pair and ends when the board is clear", () => {
-    let state = createGame(characters.slice(0, 8), mulberry32(4));
-    const groups = new Map<string, number[]>();
-    state.tiles.forEach((tile, index) => {
-      const list = groups.get(tile.characterId) ?? [];
-      list.push(index);
-      groups.set(tile.characterId, list);
-    });
+function copies(state: ReturnType<typeof createGame>): number[][] {
+  const groups = new Map<string, number[]>();
+  state.tiles.forEach((tile, index) => {
+    const list = groups.get(tile.characterId) ?? [];
+    list.push(index);
+    groups.set(tile.characterId, list);
+  });
+  return [...groups.values()];
+}
 
+describe("searchCard", () => {
+  it("matches the hidden twin and clears the board", () => {
+    let state = createGame(characters.slice(0, 8), mulberry32(4));
     let attempts = 0;
-    for (const indexes of groups.values()) {
-      state = flip(state, indexes[0]!);
-      assert.equal(state.moves, attempts);
-      state = flip(state, indexes[1]!);
+    for (const indexes of copies(state)) {
+      const shown = indexes.find((index) => state.revealed[index])!;
+      const hidden = indexes.find((index) => !state.revealed[index])!;
+      state = selectCard(state, shown);
+      assert.equal(state.selected, shown);
+      state = searchCard(state, hidden);
       attempts += 1;
       assert.equal(state.moves, attempts);
-      assert.equal(state.locked, false);
+      assert.equal(state.matched[shown], true);
+      assert.equal(state.matched[hidden], true);
+      assert.equal(state.selected, null);
     }
-
     assert.equal(state.over, true);
     assert.equal(state.moves, 8);
-    assert.equal(state.lastMatchId !== null, true);
   });
 
-  it("hides a mismatch and counts it as a move", () => {
+  it("shows a wrong card briefly and keeps the selection", () => {
     let state = createGame(characters.slice(0, 8), mulberry32(5));
-    const second = state.tiles.findIndex((tile, index) => index > 0 && tile.characterId !== state.tiles[0]!.characterId);
-    state = flip(state, 0);
-    assert.deepEqual(state.open, [0]);
+    const shown = state.revealed.findIndex(Boolean);
+    const wrong = state.tiles.findIndex((tile, index) => !state.revealed[index] && tile.characterId !== state.tiles[shown]!.characterId);
+    state = searchCard(state, wrong);
+    assert.equal(state.promptId, 1);
     assert.equal(state.moves, 0);
-    state = flip(state, second);
+    state = selectCard(state, shown);
+    state = searchCard(state, wrong);
     assert.equal(state.locked, true);
+    assert.equal(state.peek, wrong);
+    assert.equal(state.selected, shown);
     assert.equal(state.moves, 1);
-    assert.equal(flip(state, 3), state);
     state = resolveMismatch(state);
-    assert.deepEqual(state.open, []);
+    assert.equal(state.peek, null);
     assert.equal(state.locked, false);
-    assert.equal(state.moves, 1);
+    assert.equal(state.selected, shown);
   });
 
-  it("ignores a second tap on the same card and a tap on a matched card", () => {
+  it("ignores a matched card", () => {
     let state = createGame(characters.slice(0, 8), mulberry32(8));
-    state = flip(state, 0);
-    assert.equal(flip(state, 0), state);
-    const pair = state.tiles.findIndex((tile, index) => index !== 0 && tile.characterId === state.tiles[0]!.characterId);
-    state = flip(state, pair);
-    assert.equal(state.matched[0], true);
-    assert.equal(flip(state, 0), state);
+    const indexes = copies(state)[0]!;
+    const shown = indexes.find((index) => state.revealed[index])!;
+    const hidden = indexes.find((index) => !state.revealed[index])!;
+    state = selectCard(state, shown);
+    state = searchCard(state, hidden);
+    assert.equal(selectCard(state, shown), state);
+    assert.equal(searchCard(state, hidden), state);
   });
 });

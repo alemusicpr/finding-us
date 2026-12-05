@@ -507,6 +507,52 @@ img {
   z-index: 3;
 }
 
+.slot.is-selected {
+  z-index: 4;
+  transform: scale(1.06);
+}
+
+.card-btn.is-selected .face.front {
+  box-shadow:
+    0 0 0 4px var(--gold),
+    0 0 16px rgba(240, 193, 77, 0.95);
+}
+
+.inner.matched .clip img,
+.inner.matched .fallback {
+  filter: saturate(0.45) brightness(0.75);
+}
+
+.inner.matched .face.front::after {
+  content: "★";
+  position: absolute;
+  z-index: 2;
+  top: 7%;
+  right: 7%;
+  width: 30%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--night);
+  font-size: 18cqmin;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+}
+
+.pick-prompt {
+  margin: 0 12px 6px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--gold);
+  color: var(--night);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
 .square {
   position: absolute;
   inset: 0;

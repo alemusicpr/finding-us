@@ -4,19 +4,20 @@ import { useEffect, useReducer, useRef, useState, type CSSProperties } from "rea
 import { getCharacter, type Character } from "@/data/characters";
 import { Avatar } from "./Avatar";
 import { boardLayout, mulberry32, randomSeed } from "@/lib/game";
-import { hintText, hintVoice, pickHints, spotsFor, type HintPick } from "@/lib/hints";
+import { hintText, hintVoice, pickHints, spotAt, type HintPick } from "@/lib/hints";
 import type { Lang } from "@/lib/i18n";
 import { copy } from "@/lib/i18n";
 import { fillMessage, messagePool, poolKind, type PoolKind } from "@/lib/messages";
 import { formatTime, isBetter, loadBests, saveBest, type Best } from "@/lib/players";
-import { completePart, flipRun, resolveRun, startNextPart, totals, type RunState } from "@/lib/run";
+import { completePart, resolveRun, searchRun, selectRun, startNextPart, totals, type RunState } from "@/lib/run";
 import { Card } from "./Card";
 import { LangToggle } from "./LangToggle";
 import { Logo } from "./Logo";
 import { MatchCelebration } from "./MatchCelebration";
 
 type Action =
-  | { type: "flip"; index: number }
+  | { type: "select"; index: number }
+  | { type: "search"; index: number }
   | { type: "resolve" }
   | { type: "complete"; ms: number }
   | { type: "replace"; run: RunState }
@@ -24,7 +25,8 @@ type Action =
   | { type: "elapsed"; ms: number };
 
 function reducer(state: RunState, action: Action): RunState {
-  if (action.type === "flip") return flipRun(state, action.index);
+  if (action.type === "select") return selectRun(state, action.index);
+  if (action.type === "search") return searchRun(state, action.index);
   if (action.type === "resolve") return resolveRun(state);
   if (action.type === "complete") return completePart(state, action.ms);
   if (action.type === "replace") return action.run;
@@ -73,6 +75,7 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
   langRef.current = lang;
   runRef.current = run;
   const [hint, setHint] = useState<{ id: string; pick: HintPick } | null>(null);
+  const [prompt, setPrompt] = useState(false);
 
   function readElapsed(): number {
     if (frozenRef.current != null) return frozenRef.current;
@@ -103,26 +106,29 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
 
   function refreshHint() {
     const current = runRef.current;
-    if (current.phase !== "play") {
+    if (current.phase !== "play" || current.selected == null) {
+      setHint(null);
+      return;
+    }
+    const id = current.tiles[current.selected]?.characterId;
+    if (!id) {
+      setHint(null);
+      return;
+    }
+    const hidden = current.tiles.findIndex(
+      (tile, index) => tile.characterId === id && !current.revealed[index] && !current.matched[index],
+    );
+    if (hidden < 0) {
       setHint(null);
       return;
     }
     const layoutNow = boardLayout(current.tiles.length);
-    const unmatched = [
-      ...new Set(current.tiles.filter((_, index) => !current.matched[index]).map((tile) => tile.characterId)),
-    ];
-    const pool = unmatched.filter((id) => id !== lastHintId.current);
-    const options = pool.length > 0 ? pool : unmatched;
-    if (options.length === 0) {
-      setHint(null);
-      return;
-    }
-    const id = options[Math.floor(Math.random() * options.length)] ?? options[0]!;
-    lastHintId.current = id;
-    const spots = spotsFor(current.tiles, id, layoutNow.rows);
-    const choices = pickHints(spots, layoutNow.columns, layoutNow.rows.length, hintVoice(id));
-    const picked = choices[Math.floor(Math.random() * choices.length)];
+    const choices = pickHints([spotAt(hidden, layoutNow.rows)], layoutNow.columns, layoutNow.rows.length, hintVoice(id));
+    const fresh = choices.filter((choice) => hintText(langRef.current, choice) !== lastHintId.current);
+    const pool = fresh.length > 0 ? fresh : choices;
+    const picked = pool[Math.floor(Math.random() * pool.length)];
     if (!picked) return;
+    lastHintId.current = hintText(langRef.current, picked);
     setHint({ id, pick: picked });
   }
 
@@ -141,6 +147,17 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
     }, 200);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    refreshHint();
+  }, [run.selected, run.partIndex]);
+
+  useEffect(() => {
+    if (run.promptId === 0) return;
+    setPrompt(true);
+    const timer = window.setTimeout(() => setPrompt(false), 2200);
+    return () => window.clearTimeout(timer);
+  }, [run.promptId]);
 
   useEffect(() => {
     if (run.mismatchId === 0) return;
@@ -294,19 +311,22 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
                 <div className="row" key={`${run.partIndex}-${rowIndex}`}>
                   {run.tiles.slice(start, start + count).map((tile, offset) => {
                     const index = start + offset;
-                    const faceUp = run.matched[index] || run.open.includes(index);
+                    const matched = run.matched[index] ?? false;
+                    const faceUp = matched || run.revealed[index] || run.peek === index;
+                    const selected = run.selected === index && !matched;
                     const hinted = hint?.pick.rows.includes(rowIndex + 1) ?? false;
                     return (
-                      <div className={`slot${faceUp ? " raised" : ""}${hinted && !celebration && run.phase === "play" ? " hint-glow" : ""}`} key={tile.key}>
+                      <div className={`slot${faceUp ? " raised" : ""}${selected ? " is-selected" : ""}${hinted && !celebration && run.phase === "play" ? " hint-glow" : ""}`} key={tile.key}>
                         <div className="square">
                           <Card
                             character={getCharacter(tile.characterId)}
                             faceUp={faceUp}
-                            matched={run.matched[index] ?? false}
+                            matched={matched}
+                            selected={selected}
                             tilt={0}
                             lang={lang}
-                            disabled={run.locked || run.phase !== "play" || faceUp}
-                            onFlip={() => dispatch({ type: "flip", index })}
+                            disabled={run.locked || run.phase !== "play" || matched}
+                            onFlip={() => dispatch({ type: run.revealed[index] && !matched ? "select" : "search", index })}
                           />
                         </div>
                       </div>
@@ -317,6 +337,11 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
             })}
           </div>
         </div>
+        {prompt && run.phase === "play" ? (
+          <p className="pick-prompt" role="status">
+            {text.pickRevealed}
+          </p>
+        ) : null}
         {hint && !celebration && run.phase === "play" ? (
           <aside className="hint" aria-live="polite">
             <div className="hint-who">
