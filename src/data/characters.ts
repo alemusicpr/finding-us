@@ -23,7 +23,7 @@ export type Character = {
 
 export const characters: readonly Character[] = [
   { id: "victoria", name: "Victoria", image: "/characters/victoria.webp", color: "#E91E63", ink: "#FFFFFF", mark: "Vi" },
-  { id: "tulia", name: "Tulia", image: "/characters/tulia.png", color: "#00E5FF", ink: "#08343A", mark: "Tu" },
+  { id: "tulia", name: "Tulia", image: "/characters/tulia.webp", color: "#00E5FF", ink: "#08343A", mark: "Tu" },
   { id: "ale", name: "Ale", image: "/characters/ale.webp", color: "#8A2BE2", ink: "#FFFFFF", mark: "Al" },
   { id: "peggy", name: "Peggy", image: "/characters/peggy.png", color: "#FFB300", ink: "#3E2723", mark: "Pe" },
   { id: "julio", name: "Julio", image: "/characters/julio.png", color: "#F4511E", ink: "#FFFFFF", mark: "Ju" },
@@ -33,8 +33,8 @@ export const characters: readonly Character[] = [
   { id: "mickey", name: "Mickey", image: "/characters/mickey.png", color: "#D32F2F", ink: "#FFFFFF", mark: "Mi" },
   { id: "cookie", name: "Cookie", image: "/characters/cookie.png", color: "#8D6E63", ink: "#FFFFFF", mark: "Co" },
   { id: "bella", name: "Bella", image: "/characters/bella.png", color: "#EC407A", ink: "#4A1030", mark: "Be" },
-  { id: "violet", name: "Violet", image: "/characters/violet.png", color: "#7E57C2", ink: "#FFFFFF", mark: "Vt" },
-  { id: "delilah", name: "Delilah", image: "/characters/delilah.png", color: "#00796B", ink: "#FFFFFF", mark: "De" },
+  { id: "violet", name: "Violet", image: "/characters/violet.webp", color: "#7E57C2", ink: "#FFFFFF", mark: "Vt" },
+  { id: "delilah", name: "Delilah", image: "/characters/delilah.webp", color: "#00796B", ink: "#FFFFFF", mark: "De" },
 ];
 
 const byId = new Map(characters.map((character) => [character.id, character]));

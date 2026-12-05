@@ -50,7 +50,7 @@ The roster lives in one file, [`src/data/characters.ts`](src/data/characters.ts)
 | `image` | Public path, for example `/characters/victoria.png`. |
 | `color`, `ink`, `mark` | Fallback badge if the image file is missing. `mark` must stay unique. |
 
-Placeholder art is already in [`public/characters/`](public/characters/). Victoria and Ale already use real portraits (`victoria.webp`, `ale.webp`). To drop in the next photo or funny avatar:
+Placeholder art is already in [`public/characters/`](public/characters/). Victoria, Tulia, Ale, Violet, and Delilah already use real portraits (512px `.webp`). To drop in the next photo or funny avatar:
 
 1. Export a **square** image, at least 512×512.
 2. Save it as `public/characters/<id>.png` (overwrite the placeholder), **or** as `public/characters/<id>.webp`.
