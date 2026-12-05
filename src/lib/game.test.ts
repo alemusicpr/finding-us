@@ -2,13 +2,16 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { characters } from "../data/characters";
 import {
+  TODOS_MAX_PAIRS,
   createGame,
   flip,
   mulberry32,
   outcome,
+  pickRoster,
   resolveMismatch,
   rowPattern,
 } from "./game";
+import type { Character } from "../data/characters";
 
 describe("rowPattern", () => {
   it("packs 16 cards into a 4×4", () => {
@@ -28,11 +31,12 @@ describe("createGame", () => {
     assert.equal(a.turn, b.turn);
   });
 
-  it("deals 8 random pairs for Rápido and every character twice for Todos", () => {
+  it("deals 8 random pairs for Rápido and at most 18 for Todos", () => {
     const quick = createGame("rapido", mulberry32(3));
     const full = createGame("todos", mulberry32(3));
+    const todosPeople = Math.min(TODOS_MAX_PAIRS, characters.length);
     assert.equal(quick.tiles.length, 16);
-    assert.equal(full.tiles.length, characters.length * 2);
+    assert.equal(full.tiles.length, todosPeople * 2);
 
     const counts = (ids: string[]) => {
       const map = new Map<string, number>();
@@ -45,8 +49,40 @@ describe("createGame", () => {
     for (const n of quickCounts.values()) assert.equal(n, 2);
 
     const fullCounts = counts(full.tiles.map((tile) => tile.characterId));
-    assert.equal(fullCounts.size, characters.length);
+    assert.equal(fullCounts.size, todosPeople);
     for (const n of fullCounts.values()) assert.equal(n, 2);
+  });
+
+  it("fills Todos with portraits first", () => {
+    const roster: Character[] = [
+      ...Array.from({ length: 20 }, (_, i) => ({
+        id: `p${i}`,
+        name: `P${i}`,
+        image: `/characters/p${i}.webp`,
+        color: "#000",
+        ink: "#fff",
+        mark: `P${i}`,
+        portrait: true,
+      })),
+      ...Array.from({ length: 4 }, (_, i) => ({
+        id: `h${i}`,
+        name: `H${i}`,
+        image: `/characters/h${i}.png`,
+        color: "#000",
+        ink: "#fff",
+        mark: `H${i}`,
+      })),
+    ];
+    const dealt = pickRoster("todos", roster, mulberry32(2));
+    assert.equal(dealt.length, TODOS_MAX_PAIRS);
+    assert.equal(dealt.every((character) => character.portrait), true);
+
+    const fewPortraits = roster.slice(0, 3).concat(roster.slice(20));
+    const mixed = pickRoster("todos", fewPortraits, mulberry32(2));
+    assert.equal(mixed.length, fewPortraits.length);
+    for (const portrait of fewPortraits.filter((character) => character.portrait)) {
+      assert.equal(mixed.some((character) => character.id === portrait.id), true);
+    }
   });
 
   it("does not always pick the same 8 people", () => {

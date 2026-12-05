@@ -19,22 +19,35 @@ export type Character = {
   ink: string;
   /** Short mark on the fallback, unique within the roster. */
   mark: string;
+  /** Real portrait. Todos prefers these when the roster is larger than the board. */
+  portrait?: boolean;
 };
 
 export const characters: readonly Character[] = [
-  { id: "victoria", name: "Victoria", image: "/characters/victoria.webp", color: "#E91E63", ink: "#FFFFFF", mark: "Vi" },
-  { id: "tulia", name: "Tulia", image: "/characters/tulia.webp", color: "#00E5FF", ink: "#08343A", mark: "Tu" },
-  { id: "ale", name: "Ale", image: "/characters/ale.webp", color: "#8A2BE2", ink: "#FFFFFF", mark: "Al" },
-  { id: "peggy", name: "Peggy", image: "/characters/peggy.png", color: "#FFB300", ink: "#3E2723", mark: "Pe" },
-  { id: "julio", name: "Julio", image: "/characters/julio.png", color: "#F4511E", ink: "#FFFFFF", mark: "Ju" },
-  { id: "danna", name: "Danna", image: "/characters/danna.png", color: "#1565C0", ink: "#FFFFFF", mark: "Da" },
-  { id: "lauren", name: "Lauren", image: "/characters/lauren.png", color: "#37474F", ink: "#FFFFFF", mark: "La" },
-  { id: "sam", name: "Sam", image: "/characters/sam.png", color: "#1B8A3E", ink: "#FFFFFF", mark: "Sa" },
+  { id: "victoria", name: "Victoria", image: "/characters/victoria.webp", color: "#E91E63", ink: "#FFFFFF", mark: "Vi", portrait: true },
+  { id: "tulia", name: "Tulia", image: "/characters/tulia.webp", color: "#00E5FF", ink: "#08343A", mark: "Tu", portrait: true },
+  { id: "ale", name: "Ale", image: "/characters/ale.webp", color: "#8A2BE2", ink: "#FFFFFF", mark: "Al", portrait: true },
+  { id: "peggy", name: "Peggy", image: "/characters/peggy.webp", color: "#FFB300", ink: "#3E2723", mark: "Pe", portrait: true },
+  { id: "julio", name: "Julio", image: "/characters/julio.webp", color: "#F4511E", ink: "#FFFFFF", mark: "Ju", portrait: true },
+  { id: "danna", name: "Danna", image: "/characters/danna.webp", color: "#1565C0", ink: "#FFFFFF", mark: "Da", portrait: true },
+  { id: "lauren", name: "Lauren", image: "/characters/lauren.webp", color: "#37474F", ink: "#FFFFFF", mark: "La", portrait: true },
+  { id: "sam", name: "Sam", image: "/characters/sam.webp", color: "#1B8A3E", ink: "#FFFFFF", mark: "Sa", portrait: true },
   { id: "mickey", name: "Mickey", image: "/characters/mickey.png", color: "#D32F2F", ink: "#FFFFFF", mark: "Mi" },
   { id: "cookie", name: "Cookie", image: "/characters/cookie.png", color: "#8D6E63", ink: "#FFFFFF", mark: "Co" },
   { id: "bella", name: "Bella", image: "/characters/bella.png", color: "#EC407A", ink: "#4A1030", mark: "Be" },
-  { id: "violet", name: "Violet", image: "/characters/violet.webp", color: "#7E57C2", ink: "#FFFFFF", mark: "Vt" },
-  { id: "delilah", name: "Delilah", image: "/characters/delilah.webp", color: "#00796B", ink: "#FFFFFF", mark: "De" },
+  { id: "violet", name: "Violet", image: "/characters/violet.webp", color: "#7E57C2", ink: "#FFFFFF", mark: "Vt", portrait: true },
+  { id: "delilah", name: "Delilah", image: "/characters/delilah.webp", color: "#00796B", ink: "#FFFFFF", mark: "De", portrait: true },
+  { id: "santiago", name: "Santiago", image: "/characters/santiago.webp", color: "#00695C", ink: "#FFFFFF", mark: "St", portrait: true },
+  { id: "claudia", name: "Claudia", image: "/characters/claudia.webp", color: "#AD1457", ink: "#FFFFFF", mark: "Cl", portrait: true },
+  { id: "pedro", name: "Pedro", image: "/characters/pedro.webp", color: "#1A237E", ink: "#FFFFFF", mark: "Pd", portrait: true },
+  { id: "stephany", name: "Stephany", image: "/characters/stephany.webp", color: "#C0CA33", ink: "#1B3300", mark: "Sy", portrait: true },
+  { id: "mateo", name: "Mateo", image: "/characters/mateo.webp", color: "#039BE5", ink: "#FFFFFF", mark: "Ma", portrait: true },
+  { id: "julio-mario", name: "Julio Mario", image: "/characters/julio-mario.webp", color: "#6D4C41", ink: "#FFFFFF", mark: "Jm", portrait: true },
+  { id: "rudy", name: "Rudy", image: "/characters/rudy.webp", color: "#D81B60", ink: "#FFFFFF", mark: "Ru", portrait: true },
+  { id: "camila", name: "Camila", image: "/characters/camila.png", color: "#8E24AA", ink: "#FFFFFF", mark: "Ca" },
+  { id: "piedad", name: "Piedad", image: "/characters/piedad.png", color: "#3949AB", ink: "#FFFFFF", mark: "Pi" },
+  { id: "german", name: "Germán", image: "/characters/german.png", color: "#5D4037", ink: "#FFFFFF", mark: "Ge" },
+  { id: "thalia", name: "Thalia", image: "/characters/thalia.png", color: "#00838F", ink: "#FFFFFF", mark: "Th" },
 ];
 
 const byId = new Map(characters.map((character) => [character.id, character]));

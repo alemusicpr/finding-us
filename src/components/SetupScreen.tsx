@@ -1,8 +1,11 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { characters, getCharacter } from "@/data/characters";
 import { pairCount, type Mode } from "@/lib/game";
 import { Avatar } from "./Avatar";
+
+const PICKER_COLUMNS = 5;
 
 type Props = {
   bottomId: string | null;
@@ -91,7 +94,18 @@ function PickerPane({
         <h2>¿Quién eres?</h2>
         <span>{chosen ? chosen.name : "Toca tu foto"}</span>
       </header>
-      <div className="picker-grid" data-player={player} role="listbox" aria-label="Elige tu persona">
+      <div
+        className="picker-grid"
+        data-player={player}
+        role="listbox"
+        aria-label="Elige tu persona"
+        style={
+          {
+            "--cols": PICKER_COLUMNS,
+            "--rows": Math.ceil(characters.length / PICKER_COLUMNS),
+          } as CSSProperties
+        }
+      >
         {characters.map((character) => {
           const selected = mine === character.id;
           const taken = other === character.id;

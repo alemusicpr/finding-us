@@ -9,7 +9,7 @@ The interface is in Spanish. The title stays **Finding Us**. There is no account
 1. Each person picks who they are from the family. The top end of the phone is rotated, and the two players have to choose different people. Pink is the bottom end and cyan is the top end. The browser remembers the last picks, so the next game is one tap on **Jugar** (and **Otra vez** during a match).
 2. Pick a board:
    - **Rápido** — 8 pairs, chosen at random from the family, on a 4×4 board.
-   - **Todos** — every person, 13 pairs (26 cards), packed into the same portrait screen.
+   - **Todos** — up to 18 pairs on one phone screen. Real portraits are dealt first; the rest of the family is filled in at random.
 3. Lay the phone down. On your turn, flip two cards. A match scores a point and you go again. Otherwise the cards turn back over and the turn passes.
 4. The person with more pairs wins. The screen says who won, with their picture. **Otra vez** deals a new random board for the same two people.
 
@@ -50,14 +50,12 @@ The roster lives in one file, [`src/data/characters.ts`](src/data/characters.ts)
 | `image` | Public path, for example `/characters/victoria.png`. |
 | `color`, `ink`, `mark` | Fallback badge if the image file is missing. `mark` must stay unique. |
 
-Placeholder art is already in [`public/characters/`](public/characters/). Victoria, Tulia, Ale, Violet, and Delilah already use real portraits (512px `.webp`). To drop in the next photo or funny avatar:
+Placeholder art is already in [`public/characters/`](public/characters/). People with a real portrait have `portrait: true` and a 512px `.webp`. To drop in the next photo or funny avatar:
 
 1. Export a **square** image, at least 512×512.
 2. Save it as `public/characters/<id>.png` (overwrite the placeholder), **or** as `public/characters/<id>.webp`.
 3. If you change the extension, update that person's `image` path in `src/data/characters.ts`. Replacing the `.png` with another `.png` of the same name needs no code change.
-4. To rename someone, change `name`. To add someone, append an entry and add the image. **Rápido** keeps dealing 8 random people. **Todos** deals everyone in the list.
-
-Rows hold at most 4 cards, so a larger roster still fits the portrait screen, with smaller cards. The current 13 people are the size Todos was laid out for.
+4. To rename someone, change `name`. To add someone, append an entry and add the image. Set `portrait: true` once a real picture is in place so **Todos** prefers them. **Rápido** still deals 8 random people. **Todos** deals at most 18 pairs.
 
 Regenerate the placeholder badges (optional, needs [Pillow](https://python-pillow.org)):
 
@@ -67,4 +65,4 @@ python3 scripts/make-avatars.py
 
 ## Roster
 
-Victoria, Tulia, Ale, Peggy, Julio, Danna, Lauren, Sam, Mickey, Cookie, Bella, Violet, Delilah.
+Victoria, Tulia, Ale, Peggy, Julio, Danna, Lauren, Sam, Mickey, Cookie, Bella, Violet, Delilah, Santiago, Claudia, Pedro, Stephany, Mateo, Julio Mario, Rudy, Camila, Piedad, Germán, Thalia.

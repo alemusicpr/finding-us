@@ -190,19 +190,26 @@ img {
 .picker-half.p1 .picker-head span { color: var(--cyan); }
 
 .picker-grid {
+  --cols: 5;
+  --rows: 5;
   flex: 1;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-content: safe center;
+  align-content: center;
+  align-items: center;
   gap: 4px;
+  container-type: size;
 }
 
 .pick {
-  width: calc((100% - 16px) / 5);
+  width: min(
+    calc((100cqi - (var(--cols) - 1) * 4px) / var(--cols)),
+    calc((100cqh - (var(--rows) - 1) * 4px) / var(--rows) - 12px)
+  );
   border: 0;
   background: transparent;
   padding: 0;

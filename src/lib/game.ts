@@ -77,9 +77,36 @@ export function randomSeed(): number {
   return Math.floor(Math.random() * 0xffffffff);
 }
 
+/** Todos stays on one phone screen. A bigger family deals a random subset. */
+export const TODOS_MAX_PAIRS = 18;
+
 export function pairCount(mode: Mode, rosterLength = characters.length): number {
   if (mode === "rapido") return Math.min(8, rosterLength);
-  return rosterLength;
+  return Math.min(TODOS_MAX_PAIRS, rosterLength);
+}
+
+/**
+ * Rápido is any 8 people. Todos prefers real portraits, then fills the rest
+ * at random up to TODOS_MAX_PAIRS.
+ */
+export function pickRoster(mode: Mode, roster: readonly Character[], rng: () => number): Character[] {
+  if (mode === "rapido") {
+    return shuffle(roster, rng).slice(0, pairCount(mode, roster.length));
+  }
+  const cap = pairCount(mode, roster.length);
+  const portraits = shuffle(
+    roster.filter((character) => character.portrait),
+    rng,
+  );
+  const placeholders = shuffle(
+    roster.filter((character) => !character.portrait),
+    rng,
+  );
+  const picked =
+    portraits.length >= cap
+      ? portraits.slice(0, cap)
+      : [...portraits, ...placeholders.slice(0, cap - portraits.length)];
+  return shuffle(picked, rng);
 }
 
 export function createGame(
@@ -87,8 +114,7 @@ export function createGame(
   rng: () => number = Math.random,
   roster: readonly Character[] = characters,
 ): GameState {
-  const count = pairCount(mode, roster.length);
-  const picked = shuffle(roster, rng).slice(0, count);
+  const picked = pickRoster(mode, roster, rng);
   const tiles = shuffle(
     picked.flatMap((character) => [
       { key: `${character.id}-a`, characterId: character.id },
