@@ -14,6 +14,8 @@ export type GameState = {
   matched: boolean[];
   /** Pair attempts. Turning a second card counts as one move. */
   moves: number;
+  /** Character id of the latest match, so the celebration knows who was found. */
+  lastMatchId: string | null;
   locked: boolean;
   over: boolean;
   /** Bumps every time a mismatch starts, so the flip-back timer can key off it. */
@@ -124,6 +126,7 @@ export function createGame(
     open: [],
     matched: Array.from({ length: n }, () => false),
     moves: 0,
+    lastMatchId: null,
     locked: false,
     over: false,
     mismatchId: 0,
@@ -152,7 +155,15 @@ export function flip(state: GameState, index: number): GameState {
   matched[first] = true;
   matched[second] = true;
   const over = matched.every(Boolean);
-  return { ...state, open: [], matched, moves, over, locked: false };
+  return {
+    ...state,
+    open: [],
+    matched,
+    moves,
+    over,
+    locked: false,
+    lastMatchId: state.tiles[first]!.characterId,
+  };
 }
 
 export function resolveMismatch(state: GameState): GameState {

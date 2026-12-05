@@ -113,6 +113,7 @@ describe("flip", () => {
 
     assert.equal(state.over, true);
     assert.equal(state.moves, 8);
+    assert.equal(state.lastMatchId !== null, true);
   });
 
   it("hides a mismatch and counts it as a move", () => {

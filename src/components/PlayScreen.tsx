@@ -13,8 +13,10 @@ import {
   type GameState,
   type Mode,
 } from "@/lib/game";
+import { fillMessage, messagePool, pickMessage } from "@/lib/messages";
 import { formatTime, isBetter, loadBests, saveBest, type Best } from "@/lib/players";
 import { Card } from "./Card";
+import { MatchCelebration } from "./MatchCelebration";
 
 type Action = { type: "flip"; index: number } | { type: "resolve" };
 
@@ -45,20 +47,28 @@ function moveLabel(moves: number): string {
 
 export function PlayScreen({ player, mode, seed, onAgain, onChangePlayer }: Props) {
   const [state, dispatch] = useReducer(reducer, seed, (value) => createGame(mode, mulberry32(value)));
-  const [cheer, setCheer] = useState(false);
+  const [celebration, setCelebration] = useState<{ character: Character; message: string } | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [previousBest, setPreviousBest] = useState<Best | null>(null);
   const [record, setRecord] = useState(false);
   const startRef = useRef<number | null>(null);
-  const movesRef = useRef(state.moves);
+  const pausedRef = useRef(0);
+  const pauseBegan = useRef<number | null>(null);
+  const frozenRef = useRef<number | null>(null);
   const recorded = useRef(false);
+  const celebrated = useRef<string | null>(null);
+  const usedLines = useRef<string[]>([]);
+
+  function readElapsed(): number {
+    if (frozenRef.current != null) return frozenRef.current;
+    const now = performance.now();
+    const pausing = pauseBegan.current == null ? 0 : now - pauseBegan.current;
+    return Math.max(0, now - (startRef.current ?? now) - pausedRef.current - pausing);
+  }
 
   useEffect(() => {
     startRef.current = performance.now();
-    const timer = window.setInterval(() => {
-      if (startRef.current == null) return;
-      setElapsed(performance.now() - startRef.current);
-    }, 200);
+    const timer = window.setInterval(() => setElapsed(readElapsed()), 200);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -69,21 +79,34 @@ export function PlayScreen({ player, mode, seed, onAgain, onChangePlayer }: Prop
   }, [state.locked, state.mismatchId]);
 
   useEffect(() => {
-    const previous = movesRef.current;
-    movesRef.current = state.moves;
-    if (state.moves > previous && !state.locked && !state.over) {
-      setCheer(true);
-      buzz(18);
-      const timer = window.setTimeout(() => setCheer(false), 700);
-      return () => window.clearTimeout(timer);
+    const matchId = state.lastMatchId;
+    if (!matchId || celebrated.current === matchId) return;
+    celebrated.current = matchId;
+    const template = pickMessage(messagePool(matchId, player.id), usedLines.current);
+    usedLines.current = [...usedLines.current, template];
+    setCelebration({ character: getCharacter(matchId), message: fillMessage(template, player.name) });
+    buzz(18);
+  }, [state.lastMatchId, player.id, player.name]);
+
+  useEffect(() => {
+    if (!celebration) {
+      if (pauseBegan.current != null) {
+        pausedRef.current += performance.now() - pauseBegan.current;
+        pauseBegan.current = null;
+        setElapsed(readElapsed());
+      }
+      return;
     }
-    return undefined;
-  }, [state.moves, state.locked, state.over]);
+    if (pauseBegan.current == null) pauseBegan.current = performance.now();
+    const timer = window.setTimeout(() => setCelebration(null), 2500);
+    return () => window.clearTimeout(timer);
+  }, [celebration]);
 
   useEffect(() => {
     if (!state.over || recorded.current || startRef.current == null) return;
     recorded.current = true;
-    const ms = Math.round(performance.now() - startRef.current);
+    const ms = Math.round(readElapsed());
+    frozenRef.current = ms;
     setElapsed(ms);
     buzz(40);
     const current = { moves: state.moves, ms };
@@ -99,8 +122,8 @@ export function PlayScreen({ player, mode, seed, onAgain, onChangePlayer }: Prop
   let cursor = 0;
   const status = state.over
     ? `Tablero completo en ${moveLabel(state.moves)} y ${formatTime(elapsed)}`
-    : cheer
-      ? "Pareja"
+    : celebration
+      ? celebration.message
       : `${moveLabel(state.moves)}. ${formatTime(elapsed)}`;
 
   return (
@@ -113,7 +136,7 @@ export function PlayScreen({ player, mode, seed, onAgain, onChangePlayer }: Prop
         <Avatar character={player} className="hud-avatar" />
         <div className="solo-who">
           <p className="solo-plays">Juega: {player.name}</p>
-          <p className="solo-live">{cheer ? "¡Pareja!" : `${state.moves} · ${formatTime(elapsed)}`}</p>
+          <p className="solo-live">{`${state.moves} · ${formatTime(elapsed)}`}</p>
         </div>
         <button type="button" className="text-button" onClick={onChangePlayer}>
           Cambiar
@@ -150,6 +173,14 @@ export function PlayScreen({ player, mode, seed, onAgain, onChangePlayer }: Prop
           })}
         </div>
       </div>
+
+      {celebration ? (
+        <MatchCelebration
+          character={celebration.character}
+          message={celebration.message}
+          onDismiss={() => setCelebration(null)}
+        />
+      ) : null}
 
       {state.over ? (
         <div className="win-layer">

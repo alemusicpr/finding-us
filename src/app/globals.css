@@ -925,11 +925,119 @@ img {
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
 }
 
+.celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  border: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(12, 6, 24, 0.55);
+  color: white;
+  overflow: hidden;
+}
+
+.rays {
+  position: absolute;
+  width: 150%;
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 236, 160, 0) 0deg 7deg,
+    rgba(255, 226, 90, 0.95) 7deg 12deg
+  );
+  mask-image: radial-gradient(circle, #000 0 18%, transparent 68%);
+  animation: spin-rays 10s linear infinite;
+}
+
+.burst-glow {
+  position: absolute;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8d0 0%, #ffe14a 30%, rgba(255, 150, 40, 0.45) 58%, transparent 72%);
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  top: 6%;
+  width: 12px;
+  height: 18px;
+  border-radius: 2px;
+  animation: confetti-fall 1.6s ease-in forwards;
+  transform: rotate(var(--rot));
+}
+
+.celebrate-pop {
+  position: relative;
+  z-index: 1;
+  width: min(86%, 340px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: pop-in 0.55s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.celebrate-avatar {
+  width: min(54vw, 210px);
+  height: min(54vw, 210px);
+  border-radius: 50%;
+  border: 5px solid white;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.celebrate-title {
+  font-size: clamp(32px, 9cqi, 46px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.speech {
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: white;
+  color: #2f4f4f;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18);
+}
+
+@keyframes spin-rays {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0.35); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(0) rotate(var(--rot)); opacity: 1; }
+  100% { transform: translateY(78vh) rotate(calc(var(--rot) + 180deg)); opacity: 0.9; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .inner,
   .play,
   .again,
-  .card-btn:active .inner {
+  .card-btn:active .inner,
+  .rays,
+  .confetti i,
+  .celebrate-pop {
     transition: none;
+    animation: none;
   }
 }
