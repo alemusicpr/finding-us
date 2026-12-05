@@ -1,4 +1,4 @@
-const CACHE = "finding-us-v4";
+const CACHE = "finding-us-v5";
 
 const PORTRAITS = [
   "/characters/victoria.webp",
@@ -29,7 +29,7 @@ const PORTRAITS = [
   "/characters/madeleine.webp",
   "/characters/coco.webp",
   "/characters/max.webp",
-  "/characters/isa.webp",
+  "/characters/isa.webp?v=2",
 ];
 
 const SHELL = [
