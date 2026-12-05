@@ -820,15 +820,46 @@ img {
 }
 
 .solo-grid {
+  --cols: 3;
   flex: 1;
-  align-content: flex-start;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: start;
+  justify-items: center;
+  gap: 14px 10px;
   overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   container-type: inline-size;
-  padding: 8px 0 4px;
+  padding: 6px 2px 24px;
 }
 
 .solo-grid .pick {
-  width: calc((100cqi - 16px) / 5);
+  width: 100%;
+  max-width: 148px;
+  gap: 4px;
+}
+
+.solo-grid .pick-name {
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+/* A short last row sits in the middle instead of the left edge. */
+.solo-grid .pick:last-child:nth-child(3n + 1) {
+  grid-column: 2;
+}
+
+.solo-grid .pick:nth-last-child(2):nth-child(3n + 1) {
+  grid-column: 1 / 2;
+  justify-self: end;
+  width: min(100%, 148px);
+}
+
+.solo-grid .pick:last-child:nth-child(3n + 2) {
+  grid-column: 2 / 3;
+  justify-self: start;
+  width: min(100%, 148px);
 }
 
 .solo-grid .pick.on .avatar {
@@ -843,9 +874,13 @@ img {
 }
 
 .solo-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
   flex: none;
-  padding-top: 8px;
+  padding-top: 10px;
   padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--night) 72%, rgba(7, 20, 15, 0));
 }
 
 .solo-header {
