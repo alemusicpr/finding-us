@@ -14,7 +14,7 @@ export function CoverScreen({ lang, onLang, onStart }: Props) {
     <section className="cover">
       {/* Decorative family illustration. The title is the heading beside it. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="cover-art" src="/cover.webp" alt="" />
+      <img className="cover-art" src="/cover.webp?v=13" alt="" />
       <div className="cover-scrim" />
       <header className="cover-copy safe-top">
         <h1 className="logo">

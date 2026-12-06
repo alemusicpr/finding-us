@@ -21,7 +21,7 @@ export function Pwa({ lang }: { lang: Lang }) {
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
       const portraits = characters.map((character) => character.image);
-      const urls = ["/", "/cover.webp", "/manifest.webmanifest", ...portraits];
+      const urls = ["/", "/cover.webp?v=13", "/manifest.webmanifest", ...portraits];
       navigator.serviceWorker.register("/sw.js").then(() => {
         navigator.serviceWorker.ready.then((registration) => {
           registration.active?.postMessage({ type: "cache", urls });
