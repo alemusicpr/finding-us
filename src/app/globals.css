@@ -249,7 +249,8 @@ img {
 }
 
 .pick.on .avatar-tile {
-  box-shadow: inset 0 0 0 3px #ffffff;
+  transform: scale(1.06);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32);
 }
 
 .pick.taken {
@@ -939,10 +940,6 @@ img {
 
 .solo-grid .pick:last-child:nth-child(3n + 2) {
   grid-column: 4 / span 2;
-}
-
-.solo-grid .pick.on .avatar-tile {
-  box-shadow: inset 0 0 0 4px #ffffff;
 }
 
 .solo-actions .play,

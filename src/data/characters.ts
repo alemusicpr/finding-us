@@ -67,7 +67,7 @@ const roster = [
 
 export const characters: readonly Character[] = roster.map((person, index) => {
   const tile = TILES[index % TILES.length]!;
-  return { ...person, image: `${person.image}?v=4`, color: tile.color, ink: tile.ink, portrait: true };
+  return { ...person, image: `${person.image}?v=5`, color: tile.color, ink: tile.ink, portrait: true };
 });
 
 const byId = new Map(characters.map((character) => [character.id, character]));
