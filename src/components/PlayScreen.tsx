@@ -259,6 +259,9 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
   const showingPart = run.partIndex + 1;
   const partMoves = text.moves(run.moves);
   const total = totals(run);
+  const levelName = run.difficulty === "hard" ? text.hard : run.difficulty === "medium" ? text.medium : text.easy;
+  const liveMoves = run.phase === "won" ? total.moves : run.moves;
+  const liveTime = formatTime(run.phase === "play" ? elapsed : run.phase === "won" ? total.ms : run.elapsedMs);
   const totalMoves = text.moves(total.moves);
   const celebrationLine = celebration
     ? fillMessage(messagePool(celebration.character.id, player.id, lang)[celebration.index] ?? "", player.name)
@@ -276,38 +279,46 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
         {status}
       </p>
 
-      <div className="play-top safe-top">
-        <Logo size="hud" />
-        <div className="part-row">
-          <p className="part-label">{text.partOf(showingPart, run.parts.length)}</p>
-          <div className="part-dots" aria-hidden="true">
-            {run.parts.map((_, index) => {
-              const mark =
-                index < run.partIndex || (index === run.partIndex && run.phase !== "play")
-                  ? "done"
-                  : index === run.partIndex
-                    ? "now"
-                    : "";
-              return <i key={index} className={mark} />;
-            })}
-          </div>
-          <button type="button" className="restart-pill" onClick={() => setConfirmRestart(true)}>
+      <header className="hud-bar safe-top">
+        <div className="hud-brand">
+          <button type="button" className="icon-btn" aria-label={text.startOver} onClick={() => setConfirmRestart(true)}>
             <span aria-hidden="true">↻</span>
-            {text.startOver}
           </button>
+          <Logo size="hud" />
+          <LangToggle lang={lang} onChange={onLang} />
         </div>
-      </div>
-
-      <header className="solo-header">
-        <Avatar character={player} className="hud-avatar" />
-        <div className="solo-who">
-          <p className="solo-plays">{text.playing(player.name)}</p>
-          <p className="solo-live">{`${run.phase === "won" ? total.moves : run.moves} · ${formatTime(run.phase === "play" ? elapsed : run.phase === "won" ? total.ms : run.elapsedMs)}`}</p>
+        <div className="hud-strip">
+          <Avatar character={player} className="hud-avatar" />
+          <div className="hud-who">
+            <p className="hud-player">{player.name}</p>
+            <p className="hud-stats">
+              <span>
+                <span aria-hidden="true">⭐ </span>
+                {liveMoves}
+              </span>
+              <span>
+                <span aria-hidden="true">⏱ </span>
+                {liveTime}
+              </span>
+            </p>
+          </div>
+          <div className="hud-part">
+            <p className="hud-part-label">{run.difficulty === "hard" ? levelName : text.partOf(showingPart, run.parts.length)}</p>
+            {run.difficulty === "hard" ? null : (
+              <div className="part-dots" aria-hidden="true">
+                {run.parts.map((_, index) => {
+                  const mark =
+                    index < run.partIndex || (index === run.partIndex && run.phase !== "play")
+                      ? "done"
+                      : index === run.partIndex
+                        ? "now"
+                        : "";
+                  return <i key={index} className={mark} />;
+                })}
+              </div>
+            )}
+          </div>
         </div>
-        <LangToggle lang={lang} onChange={onLang} />
-        <button type="button" className="text-button" onClick={onChangePlayer}>
-          {text.change}
-        </button>
       </header>
 
       <div className="play-body">
@@ -390,6 +401,9 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
             </button>
             <button type="button" className="change" onClick={onChangeDifficulty}>
               {text.changeDifficulty}
+            </button>
+            <button type="button" className="change" onClick={onChangePlayer}>
+              {text.changePlayer}
             </button>
             <button type="button" className="text-button confirm-cancel" onClick={() => setConfirmRestart(false)}>
               {text.cancel}
