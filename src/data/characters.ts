@@ -11,11 +11,11 @@
  * at a new .png or .webp. See the README.
  */
 
-/** Solid Christmas tiles. Portraits alternate so neighboring cards differ. */
+/** Bright red, pine, and cranberry, alternating so neighbors differ. */
 const TILES = [
   { color: "#D7263D", ink: "#FFFFFF" },
   { color: "#1B9E4B", ink: "#FFFFFF" },
-  { color: "#F4C430", ink: "#0B3D2E" },
+  { color: "#8E1B2E", ink: "#FFFFFF" },
 ] as const;
 
 export type Character = {
@@ -67,7 +67,7 @@ const roster = [
 
 export const characters: readonly Character[] = roster.map((person, index) => {
   const tile = TILES[index % TILES.length]!;
-  return { ...person, image: `${person.image}?v=5`, color: tile.color, ink: tile.ink, portrait: true };
+  return { ...person, image: `${person.image}?v=6`, color: tile.color, ink: tile.ink, portrait: true };
 });
 
 const byId = new Map(characters.map((character) => [character.id, character]));
