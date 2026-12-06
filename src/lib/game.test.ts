@@ -26,6 +26,12 @@ describe("boardLayout", () => {
     assert.equal(layout.columns, 7);
     assert.deepEqual(layout.rows, [7, 7, 7, 7, 7, 7, 7, 7]);
   });
+
+  it("uses 6 columns and 10 rows for the 60-card board", () => {
+    const layout = boardLayout(60);
+    assert.equal(layout.columns, 6);
+    assert.deepEqual(layout.rows, [6, 6, 6, 6, 6, 6, 6, 6, 6, 6]);
+  });
 });
 
 describe("createGame", () => {
@@ -49,6 +55,12 @@ describe("createGame", () => {
       const shown = indexes.filter((index) => game.revealed[index]);
       assert.equal(shown.length, 1);
     }
+  });
+
+  it("can deal every card face down", () => {
+    const game = createGame(characters.slice(0, 4), mulberry32(1), false);
+    assert.equal(game.revealed.some(Boolean), false);
+    assert.equal(game.tiles.length, 8);
   });
 });
 

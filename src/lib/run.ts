@@ -3,7 +3,8 @@ import { createGame, randomSeed, resolveMismatch, shuffle, tapCard, type GameSta
 import type { PoolKind } from "./messages";
 
 export const PART_SIZES = [10, 10, 10] as const;
-export const RUN_VERSION = 3;
+export const RUN_VERSION = 4;
+export type Difficulty = "easy" | "medium" | "hard";
 export const RUNS_STORAGE_KEY = "finding-us.runs";
 
 const PETS = new Set(["mickey", "coco", "max", "bella", "cookie"]);
@@ -31,6 +32,7 @@ export type RunState = {
   mismatchId: number;
   promptId: number;
   used: Partial<Record<PoolKind, number[]>>;
+  difficulty: Difficulty;
 };
 
 export function dealParts(roster: readonly Character[], rng: () => number): Character[][] {
@@ -60,16 +62,26 @@ export function dealParts(roster: readonly Character[], rng: () => number): Char
   return groups;
 }
 
-export function createRun(playerId: string, roster: readonly Character[], rng: () => number): RunState {
-  const parts = dealParts(roster, rng).map((group) => group.map((character) => character.id));
+export function createRun(
+  playerId: string,
+  roster: readonly Character[],
+  rng: () => number,
+  difficulty: Difficulty = "easy",
+): RunState {
+  const parts =
+    difficulty === "hard"
+      ? [shuffle(roster, rng).map((character) => character.id)]
+      : dealParts(roster, rng).map((group) => group.map((character) => character.id));
   const game = createGame(
     parts[0]!.map((id) => getCharacter(id)),
     rng,
+    difficulty === "easy",
   );
   return {
     version: RUN_VERSION,
     id: randomSeed(),
     playerId,
+    difficulty,
     parts,
     partIndex: 0,
     phase: "play",
@@ -88,6 +100,10 @@ export function createRun(playerId: string, roster: readonly Character[], rng: (
     promptId: 0,
     used: {},
   };
+}
+
+function openOne(run: RunState): boolean {
+  return run.difficulty === "easy";
 }
 
 function asGame(run: RunState): GameState {
@@ -140,7 +156,7 @@ export function completePart(run: RunState, ms: number): RunState {
   return {
     ...run,
     elapsedMs: ms,
-    phase: run.partIndex < PART_SIZES.length - 1 ? "between" : "won",
+    phase: run.partIndex < run.parts.length - 1 ? "between" : "won",
     selected: null,
     peek: null,
     locked: false,
@@ -154,6 +170,7 @@ export function restartCurrentPart(run: RunState, rng: () => number): RunState {
   const game = createGame(
     ids.map((id) => getCharacter(id)),
     rng,
+    openOne(run),
   );
   return {
     ...run,
@@ -180,6 +197,7 @@ export function startNextPart(run: RunState, rng: () => number): RunState {
   const game = createGame(
     ids.map((id) => getCharacter(id)),
     rng,
+    openOne(run),
   );
   return {
     ...run,
@@ -216,18 +234,21 @@ export function parseRun(raw: string | null, ids: readonly string[]): RunState |
   const known = new Set(ids);
   if (data.version !== RUN_VERSION) return null;
   if (typeof data.playerId !== "string" || !known.has(data.playerId)) return null;
-  if (!Array.isArray(data.parts) || data.parts.length !== PART_SIZES.length) return null;
+  if (data.difficulty !== "easy" && data.difficulty !== "medium" && data.difficulty !== "hard") return null;
+  const partSizes = data.difficulty === "hard" ? [ids.length] : [...PART_SIZES];
+  if (!Array.isArray(data.parts) || data.parts.length !== partSizes.length) return null;
   const seen = new Set<string>();
-  for (let index = 0; index < PART_SIZES.length; index += 1) {
+  for (let index = 0; index < partSizes.length; index += 1) {
     const part = data.parts[index];
-    if (!isStringList(part, known) || part.length !== PART_SIZES[index]) return null;
+    if (!isStringList(part, known) || part.length !== partSizes[index]) return null;
     for (const id of part) {
       if (seen.has(id)) return null;
       seen.add(id);
     }
   }
   if (seen.size !== ids.length) return null;
-  if (data.partIndex !== 0 && data.partIndex !== 1 && data.partIndex !== 2) return null;
+  if (typeof data.partIndex !== "number" || data.partIndex < 0 || data.partIndex >= partSizes.length) return null;
+  if (data.phase === "between" && data.partIndex >= partSizes.length - 1) return null;
   if (data.phase !== "play" && data.phase !== "between" && data.phase !== "won") return null;
   if (!Array.isArray(data.tiles) || data.tiles.length === 0) return null;
   const partIds = new Set(data.parts[data.partIndex]);
@@ -248,9 +269,10 @@ export function parseRun(raw: string | null, ids: readonly string[]): RunState |
   if (!Array.isArray(data.revealed) || data.revealed.length !== data.tiles.length || data.revealed.some((item) => typeof item !== "boolean")) {
     return null;
   }
+  const expectShown = data.difficulty === "easy" ? 1 : 0;
   for (const [id, count] of counts) {
     const shown = data.tiles.filter((tile, index) => tile.characterId === id && data.revealed?.[index]).length;
-    if (count === 2 && shown !== 1) return null;
+    if (count === 2 && shown !== expectShown) return null;
   }
   if (typeof data.moves !== "number" || data.moves < 0) return null;
   if (typeof data.elapsedMs !== "number" || data.elapsedMs < 0) return null;
@@ -260,6 +282,7 @@ export function parseRun(raw: string | null, ids: readonly string[]): RunState |
     version: RUN_VERSION,
     id: typeof data.id === "number" ? data.id : 1,
     playerId: data.playerId,
+    difficulty: data.difficulty,
     parts: data.parts as string[][],
     partIndex: data.partIndex,
     phase: data.phase,
@@ -267,7 +290,13 @@ export function parseRun(raw: string | null, ids: readonly string[]): RunState |
     finishedMs: data.finishedMs,
     tiles: data.tiles as Tile[],
     revealed: data.revealed as boolean[],
-    selected: typeof data.selected === "number" && data.revealed[data.selected] && !data.matched[data.selected] ? data.selected : null,
+    selected:
+      typeof data.selected === "number" &&
+      data.selected >= 0 &&
+      data.selected < data.tiles.length &&
+      !data.matched[data.selected]
+        ? data.selected
+        : null,
     peek: null,
     matched: data.matched as boolean[],
     moves: data.moves,

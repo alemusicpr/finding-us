@@ -5,8 +5,9 @@ import { characters, getCharacter } from "@/data/characters";
 import { mulberry32, randomSeed } from "@/lib/game";
 import { loadLang, saveLang, copy, type Lang } from "@/lib/i18n";
 import { loadPlayer, savePlayer } from "@/lib/players";
-import { clearRun, createRun, loadRun, saveRun, type RunState } from "@/lib/run";
+import { clearRun, createRun, loadRun, saveRun, type Difficulty, type RunState } from "@/lib/run";
 import { CoverScreen } from "./CoverScreen";
+import { DifficultyScreen } from "./DifficultyScreen";
 import { PlayScreen } from "./PlayScreen";
 import { Pwa } from "./Pwa";
 import { SetupScreen } from "./SetupScreen";
@@ -18,7 +19,7 @@ export function Game() {
   const [playerId, setPlayerId] = useState<string | null>(null);
   const [run, setRun] = useState<RunState | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [screen, setScreen] = useState<"cover" | "pick">("cover");
+  const [screen, setScreen] = useState<"cover" | "pick" | "difficulty">("cover");
   const [lang, setLang] = useState<Lang>("es");
   const [hydrated, setHydrated] = useState(false);
   const [resumePart, setResumePart] = useState<number | null>(null);
@@ -62,16 +63,28 @@ export function Game() {
   function start() {
     if (!playerId) return;
     const existing = loadRun(playerId, rosterIds);
-    const next = existing ?? createRun(playerId, characters, mulberry32(randomSeed()));
-    if (!existing) saveRun(next);
+    if (existing) {
+      setRun(existing);
+      setPlaying(true);
+      return;
+    }
+    setScreen("difficulty");
+  }
+
+  function begin(difficulty: Difficulty) {
+    if (!playerId) return;
+    clearRun(playerId);
+    const next = createRun(playerId, characters, mulberry32(randomSeed()), difficulty);
+    saveRun(next);
     setRun(next);
     setPlaying(true);
   }
 
   function playAgain() {
     if (!playerId) return;
+    const difficulty = run?.difficulty ?? "easy";
     clearRun(playerId);
-    const next = createRun(playerId, characters, mulberry32(randomSeed()));
+    const next = createRun(playerId, characters, mulberry32(randomSeed()), difficulty);
     saveRun(next);
     setRun(next);
   }
@@ -88,6 +101,13 @@ export function Game() {
       </div>
       {screen === "cover" && !playing ? (
         <CoverScreen lang={lang} onLang={chooseLang} onStart={() => setScreen("pick")} />
+      ) : screen === "difficulty" && !playing && player ? (
+        <DifficultyScreen
+          lang={lang}
+          onLang={chooseLang}
+          onChoose={begin}
+          onBack={() => setScreen("pick")}
+        />
       ) : !playing || !player || !run ? (
         <SetupScreen
           lang={lang}
@@ -116,6 +136,13 @@ export function Game() {
             setResumePart(null);
             setPlaying(false);
             setScreen("pick");
+          }}
+          onChangeDifficulty={() => {
+            if (playerId) clearRun(playerId);
+            setRun(null);
+            setResumePart(null);
+            setPlaying(false);
+            setScreen("difficulty");
           }}
         />
       )}

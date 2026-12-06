@@ -97,6 +97,23 @@ describe("a three-part run", () => {
     assert.equal(parseRun("{", characters.map((character) => character.id)), null);
   });
 
+  it("deals medium face down and hard as one full board", () => {
+    const medium = createRun("ale", characters, mulberry32(4), "medium");
+    assert.equal(medium.parts.length, 3);
+    assert.equal(medium.tiles.length, 20);
+    assert.equal(medium.revealed.some(Boolean), false);
+    const hard = createRun("ale", characters, mulberry32(4), "hard");
+    assert.equal(hard.parts.length, 1);
+    assert.equal(hard.parts[0]!.length, characters.length);
+    assert.equal(hard.tiles.length, characters.length * 2);
+    assert.equal(hard.revealed.some(Boolean), false);
+    const matched = { ...hard, matched: hard.matched.map(() => true) };
+    assert.equal(completePart(matched, 1000).phase, "won");
+    const again = restartCurrentPart(medium, mulberry32(9));
+    assert.equal(again.revealed.some(Boolean), false);
+    assert.equal(again.difficulty, "medium");
+  });
+
   it("drops a saved game from an older version", () => {
     const previous = characters.filter((character) => character.id !== "isa" && character.id !== "tono").map((character) => character.id);
     const parts = [previous.slice(0, 9), previous.slice(9, 18), previous.slice(18)];

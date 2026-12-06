@@ -51,7 +51,15 @@ type Copy = {
   again: string;
   changePlayer: string;
   continue: string;
-  partOf: (part: number) => string;
+  partOf: (part: number, total: number) => string;
+  difficultyTitle: string;
+  easy: string;
+  medium: string;
+  hard: string;
+  easyDetail: string;
+  mediumDetail: string;
+  hardDetail: string;
+  changeDifficulty: string;
   partDone: (part: number) => string;
   nextPart: string;
   continuePart: (part: number) => string;
@@ -93,7 +101,15 @@ const es: Copy = {
   again: "Jugar otra vez",
   changePlayer: "Cambiar jugador",
   continue: "Continuar",
-  partOf: (part) => `Parte ${part} de 3`,
+  partOf: (part, total) => `Parte ${part} de ${total}`,
+  difficultyTitle: "¿Qué tan difícil lo quieres?",
+  easy: "Fácil",
+  medium: "Mediano",
+  hard: "Difícil",
+  easyDetail: "Una carta de cada pareja ya destapada",
+  mediumDetail: "3 partes, todas tapadas",
+  hardDetail: "Las 30 parejas en un solo tablero",
+  changeDifficulty: "Cambiar dificultad",
   partDone: (part) => `¡Parte ${part} completada!`,
   nextPart: "Siguiente parte",
   continuePart: (part) => `Continuar · Parte ${part}`,
@@ -135,7 +151,15 @@ const en: Copy = {
   again: "Play again",
   changePlayer: "Change player",
   continue: "Continue",
-  partOf: (part) => `Part ${part} of 3`,
+  partOf: (part, total) => `Part ${part} of ${total}`,
+  difficultyTitle: "How hard do you want it?",
+  easy: "Easy",
+  medium: "Medium",
+  hard: "Hard",
+  easyDetail: "One card of each pair already showing",
+  mediumDetail: "3 parts, all hidden",
+  hardDetail: "All 30 pairs on one board",
+  changeDifficulty: "Change difficulty",
   partDone: (part) => `Part ${part} complete!`,
   nextPart: "Next part",
   continuePart: (part) => `Continue · Part ${part}`,

@@ -41,6 +41,7 @@ type Props = {
   onAgain: () => void;
   onChangePlayer: () => void;
   onRestartAll: () => void;
+  onChangeDifficulty: () => void;
 };
 
 function buzz(ms: number) {
@@ -51,7 +52,7 @@ function buzz(ms: number) {
   }
 }
 
-export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, onChangePlayer, onRestartAll }: Props) {
+export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, onChangePlayer, onRestartAll, onChangeDifficulty }: Props) {
   const [run, dispatch] = useReducer(reducer, initialRun);
   const [celebration, setCelebration] = useState<{ character: Character; index: number; kind: PoolKind } | null>(null);
   const [elapsed, setElapsed] = useState(initialRun.elapsedMs);
@@ -267,10 +268,10 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
       ? text.boardClear(totalMoves, formatTime(total.ms))
       : celebration
         ? celebrationLine
-        : `${text.partOf(showingPart)}. ${partMoves}. ${formatTime(elapsed)}`;
+        : `${text.partOf(showingPart, run.parts.length)}. ${partMoves}. ${formatTime(elapsed)}`;
 
   return (
-    <div className={`table${run.locked ? " is-locked" : ""}`}>
+    <div className={`table${run.locked ? " is-locked" : ""}${run.tiles.length > 20 ? " packed" : ""}`}>
       <p className="sr-only" aria-live="polite">
         {status}
       </p>
@@ -278,9 +279,9 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
       <div className="play-top safe-top">
         <Logo size="hud" />
         <div className="part-row">
-          <p className="part-label">{text.partOf(showingPart)}</p>
+          <p className="part-label">{text.partOf(showingPart, run.parts.length)}</p>
           <div className="part-dots" aria-hidden="true">
-            {[0, 1, 2].map((index) => {
+            {run.parts.map((_, index) => {
               const mark =
                 index < run.partIndex || (index === run.partIndex && run.phase !== "play")
                   ? "done"
@@ -311,7 +312,7 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
 
       <div className="play-body">
         <div className="arena" aria-label={text.board}>
-          <div className="board" style={{ "--rows": rows.length, "--cols": layout.columns } as CSSProperties}>
+          <div className={`board${layout.columns >= 6 ? " packed" : ""}`} style={{ "--rows": rows.length, "--cols": layout.columns } as CSSProperties}>
             {rows.map((count, rowIndex) => {
               const start = cursor;
               cursor += count;
@@ -386,6 +387,9 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
             </button>
             <button type="button" className="change" onClick={onRestartAll}>
               {text.restartAll}
+            </button>
+            <button type="button" className="change" onClick={onChangeDifficulty}>
+              {text.changeDifficulty}
             </button>
             <button type="button" className="text-button confirm-cancel" onClick={() => setConfirmRestart(false)}>
               {text.cancel}

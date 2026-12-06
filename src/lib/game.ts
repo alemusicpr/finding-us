@@ -79,9 +79,20 @@ export function randomSeed(): number {
   return Math.floor(Math.random() * 0xffffffff);
 }
 
-/** Four columns for a part board (18 or 20 cards). Wider boards keep seven. */
+/** Four columns for a part board. The full 60-card board is 6 by 10. */
 export function boardLayout(cardCount: number): { columns: number; rows: number[] } {
   if (cardCount <= 20) return { columns: 4, rows: rowPattern(cardCount) };
+  if (cardCount >= 60) {
+    const columns = 6;
+    const rows: number[] = [];
+    let left = cardCount;
+    while (left > 0) {
+      const n = Math.min(columns, left);
+      rows.push(n);
+      left -= n;
+    }
+    return { columns, rows };
+  }
   const columns = 7;
   const rows: number[] = [];
   let left = cardCount;
@@ -93,7 +104,7 @@ export function boardLayout(cardCount: number): { columns: number; rows: number[
   return { columns, rows };
 }
 
-export function createGame(roster: readonly Character[], rng: () => number = Math.random): GameState {
+export function createGame(roster: readonly Character[], rng: () => number = Math.random, openOne = true): GameState {
   const tiles = shuffle(
     roster.flatMap((character) => [
       { key: `${character.id}-a`, characterId: character.id },
@@ -109,9 +120,11 @@ export function createGame(roster: readonly Character[], rng: () => number = Mat
     copies.set(tile.characterId, list);
   });
   const revealed = Array.from({ length: n }, () => false);
-  for (const indexes of copies.values()) {
-    const choice = indexes[Math.floor(rng() * indexes.length)] ?? indexes[0]!;
-    revealed[choice] = true;
+  if (openOne) {
+    for (const indexes of copies.values()) {
+      const choice = indexes[Math.floor(rng() * indexes.length)] ?? indexes[0]!;
+      revealed[choice] = true;
+    }
   }
   return {
     tiles,
