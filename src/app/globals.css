@@ -149,21 +149,21 @@ img {
   background: var(--red);
 }
 
-/* Sit the cutout on the bottom edge. A little extra scale crops the
-   rounded shoulder so the portrait reads as planted in the tile. */
+/* Cutouts already fill the square and touch the bottom edge. */
 .avatar,
 .clip img {
   position: absolute;
-  left: -6%;
-  bottom: -9%;
-  width: 112%;
-  height: 112%;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: center bottom;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+  transform: none;
 }
 
 .avatar-fallback {
