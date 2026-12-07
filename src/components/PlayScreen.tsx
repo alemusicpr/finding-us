@@ -357,12 +357,16 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
             })}
           </div>
         </div>
-        {hint && !celebration && run.phase === "play" ? (
-          <aside className="hint" aria-live="polite">
-            <Avatar character={getCharacter(hint.id)} className="hint-avatar" />
-            <p className="hint-line">
-              <strong>{getCharacter(hint.id).name}:</strong> {hintText(lang, hint.pick)}
-            </p>
+        {run.difficulty === "hard" || (hint && !celebration && run.phase === "play") ? (
+          <aside className={`hint${hint && !celebration && run.phase === "play" ? "" : " is-reserved"}`} aria-live="polite">
+            {hint && !celebration && run.phase === "play" ? (
+              <>
+                <Avatar character={getCharacter(hint.id)} className="hint-avatar" />
+                <p className="hint-line">
+                  <strong>{getCharacter(hint.id).name}:</strong> {hintText(lang, hint.pick)}
+                </p>
+              </>
+            ) : null}
           </aside>
         ) : null}
       </div>

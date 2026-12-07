@@ -1720,6 +1720,10 @@ img {
   color: var(--red);
 }
 
+.hint.is-reserved {
+  visibility: hidden;
+}
+
 .slot.hint-glow {
   border-radius: 18%;
   outline: 3px solid var(--gold-bright);
