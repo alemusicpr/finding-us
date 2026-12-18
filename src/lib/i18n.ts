@@ -6,17 +6,17 @@ export function parseLang(raw: string | null): Lang {
   return raw === "en" ? "en" : "es";
 }
 
-export function loadLang(): Lang {
+export function loadLang(key = LANG_STORAGE_KEY): Lang {
   try {
-    return parseLang(localStorage.getItem(LANG_STORAGE_KEY));
+    return parseLang(localStorage.getItem(key));
   } catch {
     return "es";
   }
 }
 
-export function saveLang(lang: Lang) {
+export function saveLang(lang: Lang, key = LANG_STORAGE_KEY) {
   try {
-    localStorage.setItem(LANG_STORAGE_KEY, lang);
+    localStorage.setItem(key, lang);
   } catch {
     /* Private mode can block storage. */
   }

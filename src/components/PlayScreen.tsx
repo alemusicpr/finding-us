@@ -3,7 +3,7 @@
 import { useEffect, useReducer, useRef, useState, type CSSProperties } from "react";
 import { getCharacter, type Character } from "@/data/characters";
 import { Avatar } from "./Avatar";
-import { boardLayout, mulberry32, randomSeed } from "@/lib/game";
+import { boardLayout, fittingBoardLayout, mulberry32, randomSeed } from "@/lib/game";
 import { hintText, hintVoice, pickHints, spotAt, type HintPick } from "@/lib/hints";
 import type { Lang } from "@/lib/i18n";
 import { copy } from "@/lib/i18n";
@@ -42,6 +42,11 @@ type Props = {
   onChangePlayer: () => void;
   onRestartAll: () => void;
   onChangeDifficulty: () => void;
+  showLanguages: boolean;
+  showChangeDifficulty: boolean;
+  bestsKey: string;
+  title: string;
+  logo: boolean;
 };
 
 function buzz(ms: number) {
@@ -52,7 +57,7 @@ function buzz(ms: number) {
   }
 }
 
-export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, onChangePlayer, onRestartAll, onChangeDifficulty }: Props) {
+export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, onChangePlayer, onRestartAll, onChangeDifficulty, showLanguages, showChangeDifficulty, bestsKey, title, logo }: Props) {
   const [run, dispatch] = useReducer(reducer, initialRun);
   const [celebration, setCelebration] = useState<{ character: Character; index: number; kind: PoolKind } | null>(null);
   const [elapsed, setElapsed] = useState(initialRun.elapsedMs);
@@ -122,7 +127,7 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
       setHint(null);
       return;
     }
-    const layoutNow = boardLayout(current.tiles.length);
+    const layoutNow = current.difficulty === "single" ? fittingBoardLayout(current.tiles.length) : boardLayout(current.tiles.length);
     const choices = pickHints([spotAt(partner, layoutNow.rows)], layoutNow.columns, layoutNow.rows.length, hintVoice(id));
     const fresh = choices.filter((choice) => hintText(langRef.current, choice) !== lastHintId.current);
     const pool = fresh.length > 0 ? fresh : choices;
@@ -221,11 +226,11 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
     if (run.phase !== "won" || recorded.current) return;
     recorded.current = true;
     const current = totals(run);
-    const stored = loadBests()[player.id] ?? null;
+    const stored = loadBests(bestsKey)[player.id] ?? null;
     setPreviousBest(stored);
     if (isBetter(current, stored)) {
       setRecord(true);
-      saveBest(player.id, current);
+      saveBest(player.id, current, bestsKey);
     }
   }, [run, player.id]);
 
@@ -253,7 +258,7 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
   }
 
   const text = copy(lang);
-  const layout = boardLayout(run.tiles.length);
+  const layout = run.difficulty === "single" ? fittingBoardLayout(run.tiles.length) : boardLayout(run.tiles.length);
   const rows = layout.rows;
   let cursor = 0;
   const showingPart = run.partIndex + 1;
@@ -284,8 +289,8 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
           <button type="button" className="icon-btn" aria-label={text.startOver} onClick={() => setConfirmRestart(true)}>
             <span aria-hidden="true">↻</span>
           </button>
-          <Logo size="hud" />
-          <LangToggle lang={lang} onChange={onLang} />
+          {logo ? <Logo size="hud" /> : <span className="hud-title">{title}</span>}
+          {showLanguages ? <LangToggle lang={lang} onChange={onLang} /> : <span className="icon-btn icon-btn-spacer" aria-hidden="true" />}
         </div>
         <div className="hud-strip">
           <Avatar character={player} className="hud-avatar" />
@@ -302,8 +307,11 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
               </span>
             </p>
           </div>
+          {run.difficulty === "single" ? null : (
           <div className="hud-part">
-            <p className="hud-part-label">{run.difficulty === "hard" ? levelName : text.partOf(showingPart, run.parts.length)}</p>
+            <p className="hud-part-label">
+              {run.difficulty === "hard" ? levelName : text.partOf(showingPart, run.parts.length)}
+            </p>
             {run.difficulty === "hard" ? null : (
               <div className="part-dots" aria-hidden="true">
                 {run.parts.map((_, index) => {
@@ -318,6 +326,7 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
               </div>
             )}
           </div>
+          )}
         </div>
       </header>
 
@@ -357,7 +366,7 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
             })}
           </div>
         </div>
-        {run.difficulty === "hard" || (hint && !celebration && run.phase === "play") ? (
+        {run.difficulty === "hard" || run.difficulty === "single" || (hint && !celebration && run.phase === "play") ? (
           <aside className={`hint${hint && !celebration && run.phase === "play" ? "" : " is-reserved"}`} aria-live="polite">
             {hint && !celebration && run.phase === "play" ? (
               <>
@@ -403,9 +412,11 @@ export function PlayScreen({ lang, onLang, player, initialRun, onRun, onAgain, o
             <button type="button" className="change" onClick={onRestartAll}>
               {text.restartAll}
             </button>
-            <button type="button" className="change" onClick={onChangeDifficulty}>
-              {text.changeDifficulty}
-            </button>
+            {showChangeDifficulty ? (
+              <button type="button" className="change" onClick={onChangeDifficulty}>
+                {text.changeDifficulty}
+              </button>
+            ) : null}
             <button type="button" className="change" onClick={onChangePlayer}>
               {text.changePlayer}
             </button>

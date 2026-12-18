@@ -70,7 +70,19 @@ export const characters: readonly Character[] = roster.map((person, index) => {
   return { ...person, image: `${person.image}?v=7`, color: tile.color, ink: tile.ink, portrait: true };
 });
 
-const byId = new Map(characters.map((character) => [character.id, character]));
+const friendRoster = [
+  { id: "victoria", name: "Victoria", image: "/characters/victoria.webp?v=7", color: "#D7263D", ink: "#FFFFFF", mark: "Vi" },
+  { id: "friend-1", name: "Friend 1", image: "/characters/friend-1.webp", color: "#1B9E4B", ink: "#FFFFFF", mark: "F1" },
+  { id: "friend-2", name: "Friend 2", image: "/characters/friend-2.webp", color: "#8E1B2E", ink: "#FFFFFF", mark: "F2" },
+  { id: "friend-3", name: "Friend 3", image: "/characters/friend-3.webp", color: "#E63946", ink: "#FFFFFF", mark: "F3" },
+] as const;
+
+export const friendCharacters: readonly Character[] = friendRoster.map((person) => ({ ...person, portrait: true }));
+
+const byId = new Map<string, Character>([
+  ...characters.map((character) => [character.id, character] as const),
+  ...friendCharacters.filter((character) => character.id !== "victoria").map((character) => [character.id, character] as const),
+]);
 
 export function getCharacter(id: string): Character {
   return (

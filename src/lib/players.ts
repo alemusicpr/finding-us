@@ -60,35 +60,35 @@ export function formatTime(ms: number): string {
   return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
-export function loadPlayer(ids: readonly string[]): SavedPlayer | null {
+export function loadPlayer(ids: readonly string[], key = PLAYER_STORAGE_KEY): SavedPlayer | null {
   try {
-    return parseSavedPlayer(localStorage.getItem(PLAYER_STORAGE_KEY), ids);
+    return parseSavedPlayer(localStorage.getItem(key), ids);
   } catch {
     return null;
   }
 }
 
-export function savePlayer(player: SavedPlayer): void {
+export function savePlayer(player: SavedPlayer, key = PLAYER_STORAGE_KEY): void {
   try {
-    localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(player));
+    localStorage.setItem(key, JSON.stringify(player));
   } catch {
     /* Private mode should not block the game. */
   }
 }
 
-export function loadBests(): Bests {
+export function loadBests(key = BESTS_STORAGE_KEY): Bests {
   try {
-    return parseBests(localStorage.getItem(BESTS_STORAGE_KEY));
+    return parseBests(localStorage.getItem(key));
   } catch {
     return {};
   }
 }
 
-export function saveBest(playerId: string, best: Best): void {
-  const all = loadBests();
+export function saveBest(playerId: string, best: Best, key = BESTS_STORAGE_KEY): void {
+  const all = loadBests(key);
   all[playerId] = best;
   try {
-    localStorage.setItem(BESTS_STORAGE_KEY, JSON.stringify(all));
+    localStorage.setItem(key, JSON.stringify(all));
   } catch {
     /* Ignore storage failures. */
   }

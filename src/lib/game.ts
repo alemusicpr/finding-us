@@ -79,6 +79,31 @@ export function randomSeed(): number {
   return Math.floor(Math.random() * 0xffffffff);
 }
 
+/**
+ * Columns for a single small board. Two columns while the cards stay large
+ * on a phone; more columns only when two would make them too small.
+ */
+export function fittingBoardLayout(cardCount: number): { columns: number; rows: number[] } {
+  const width = 366;
+  const height = 620;
+  const gap = 8;
+  const size = (columns: number) => {
+    const rowCount = Math.ceil(cardCount / columns);
+    const byWidth = (width - (columns - 1) * gap) / columns;
+    const byHeight = (height - Math.max(0, rowCount - 1) * gap) / rowCount;
+    return Math.min(byWidth, byHeight);
+  };
+  let columns = 2;
+  while (columns < 6 && size(columns) < 100 && size(columns + 1) > size(columns)) columns += 1;
+  const rows: number[] = [];
+  let left = cardCount;
+  while (left > 0) {
+    rows.push(Math.min(columns, left));
+    left -= columns;
+  }
+  return { columns, rows };
+}
+
 /** Four columns for a part board. The full 60-card board is 6 by 10. */
 export function boardLayout(cardCount: number): { columns: number; rows: number[] } {
   if (cardCount <= 20) return { columns: 4, rows: rowPattern(cardCount) };

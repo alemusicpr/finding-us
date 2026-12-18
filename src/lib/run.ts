@@ -4,7 +4,7 @@ import type { PoolKind } from "./messages";
 
 export const PART_SIZES = [10, 10, 10] as const;
 export const RUN_VERSION = 4;
-export type Difficulty = "easy" | "medium" | "hard";
+export type Difficulty = "easy" | "medium" | "hard" | "single";
 export const RUNS_STORAGE_KEY = "finding-us.runs";
 
 const PETS = new Set(["mickey", "coco", "max", "bella", "cookie"]);
@@ -104,6 +104,40 @@ export function createRun(
 
 function openOne(run: RunState): boolean {
   return run.difficulty === "easy";
+}
+
+/** One board, every card face down. Used when a game has only a few characters. */
+export function createSingleRun(playerId: string, roster: readonly Character[], rng: () => number): RunState {
+  const parts = [shuffle(roster, rng).map((character) => character.id)];
+  const byId = new Map(roster.map((character) => [character.id, character]));
+  const game = createGame(
+    parts[0]!.map((id) => byId.get(id)!),
+    rng,
+    false,
+  );
+  return {
+    version: RUN_VERSION,
+    id: randomSeed(),
+    playerId,
+    difficulty: "single",
+    parts,
+    partIndex: 0,
+    phase: "play",
+    finishedMoves: 0,
+    finishedMs: 0,
+    tiles: game.tiles,
+    revealed: game.revealed,
+    selected: null,
+    peek: null,
+    matched: game.matched,
+    moves: 0,
+    elapsedMs: 0,
+    lastMatchId: null,
+    locked: false,
+    mismatchId: 0,
+    promptId: 0,
+    used: {},
+  };
 }
 
 function asGame(run: RunState): GameState {
@@ -234,8 +268,10 @@ export function parseRun(raw: string | null, ids: readonly string[]): RunState |
   const known = new Set(ids);
   if (data.version !== RUN_VERSION) return null;
   if (typeof data.playerId !== "string" || !known.has(data.playerId)) return null;
-  if (data.difficulty !== "easy" && data.difficulty !== "medium" && data.difficulty !== "hard") return null;
-  const partSizes = data.difficulty === "hard" ? [ids.length] : [...PART_SIZES];
+  if (data.difficulty !== "easy" && data.difficulty !== "medium" && data.difficulty !== "hard" && data.difficulty !== "single") {
+    return null;
+  }
+  const partSizes = data.difficulty === "hard" || data.difficulty === "single" ? [ids.length] : [...PART_SIZES];
   if (!Array.isArray(data.parts) || data.parts.length !== partSizes.length) return null;
   const seen = new Set<string>();
   for (let index = 0; index < partSizes.length; index += 1) {
@@ -309,9 +345,9 @@ export function parseRun(raw: string | null, ids: readonly string[]): RunState |
   };
 }
 
-function readAll(): Record<string, string> {
+function readAll(key = RUNS_STORAGE_KEY): Record<string, string> {
   try {
-    const raw = localStorage.getItem(RUNS_STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return {};
     const data = JSON.parse(raw) as unknown;
     if (!data || typeof data !== "object") return {};
@@ -321,8 +357,8 @@ function readAll(): Record<string, string> {
   }
 }
 
-export function loadRun(playerId: string, ids: readonly string[]): RunState | null {
-  const all = readAll();
+export function loadRun(playerId: string, ids: readonly string[], key = RUNS_STORAGE_KEY): RunState | null {
+  const all = readAll(key);
   const raw = all[playerId];
   if (typeof raw !== "string") return null;
   const run = parseRun(raw, ids);
@@ -330,25 +366,25 @@ export function loadRun(playerId: string, ids: readonly string[]): RunState | nu
   return run;
 }
 
-export function saveRun(run: RunState): void {
+export function saveRun(run: RunState, key = RUNS_STORAGE_KEY): void {
   if (run.phase === "won") {
-    clearRun(run.playerId);
+    clearRun(run.playerId, key);
     return;
   }
   try {
-    const all = readAll();
+    const all = readAll(key);
     all[run.playerId] = JSON.stringify(run);
-    localStorage.setItem(RUNS_STORAGE_KEY, JSON.stringify(all));
+    localStorage.setItem(key, JSON.stringify(all));
   } catch {
     /* Private mode should not block the game. */
   }
 }
 
-export function clearRun(playerId: string): void {
+export function clearRun(playerId: string, key = RUNS_STORAGE_KEY): void {
   try {
-    const all = readAll();
+    const all = readAll(key);
     delete all[playerId];
-    localStorage.setItem(RUNS_STORAGE_KEY, JSON.stringify(all));
+    localStorage.setItem(key, JSON.stringify(all));
   } catch {
     /* Ignore storage failures. */
   }

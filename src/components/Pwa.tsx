@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { characters } from "@/data/characters";
+import type { GameConfig } from "@/data/games";
 import type { Lang } from "@/lib/i18n";
 import { copy } from "@/lib/i18n";
-
-const DISMISS_KEY = "finding-us-install-hint";
 
 function isStandalone(): boolean {
   return (
@@ -14,30 +12,32 @@ function isStandalone(): boolean {
   );
 }
 
-export function Pwa({ lang }: { lang: Lang }) {
+export function Pwa({ lang, game }: { lang: Lang; game: GameConfig }) {
   const [showHint, setShowHint] = useState(false);
   const text = copy(lang);
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
-      const portraits = characters.map((character) => character.image);
-      const urls = ["/", "/cover.webp?v=13", "/manifest.webmanifest", ...portraits];
-      navigator.serviceWorker.register("/sw.js").then(() => {
-        navigator.serviceWorker.ready.then((registration) => {
-          registration.active?.postMessage({ type: "cache", urls });
-        });
-      }).catch(() => undefined);
+      const urls = [...game.shell];
+      navigator.serviceWorker
+        .register(game.serviceWorker, { scope: game.scope })
+        .then(() => {
+          navigator.serviceWorker.ready.then((registration) => {
+            registration.active?.postMessage({ type: "cache", urls });
+          });
+        })
+        .catch(() => undefined);
     }
 
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     let dismissed = false;
     try {
-      dismissed = localStorage.getItem(DISMISS_KEY) === "1";
+      dismissed = localStorage.getItem(game.storage.install) === "1";
     } catch {
       dismissed = true;
     }
     if (ios && !isStandalone() && !dismissed) setShowHint(true);
-  }, []);
+  }, [game]);
 
   if (!showHint) return null;
 
@@ -48,7 +48,7 @@ export function Pwa({ lang }: { lang: Lang }) {
         type="button"
         onClick={() => {
           try {
-            localStorage.setItem(DISMISS_KEY, "1");
+            localStorage.setItem(game.storage.install, "1");
           } catch {
             /* private mode */
           }

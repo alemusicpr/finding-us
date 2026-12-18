@@ -13,7 +13,7 @@ type Props = {
   onBack: () => void;
 };
 
-const LEVELS: { id: Difficulty; tone: string }[] = [
+const LEVELS: { id: Exclude<Difficulty, "single">; tone: string }[] = [
   { id: "easy", tone: "easy" },
   { id: "medium", tone: "medium" },
   { id: "hard", tone: "hard" },

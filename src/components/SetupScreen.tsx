@@ -1,6 +1,6 @@
 "use client";
 
-import { characters } from "@/data/characters";
+import type { Character } from "@/data/characters";
 import type { Lang } from "@/lib/i18n";
 import { copy } from "@/lib/i18n";
 import { Avatar } from "./Avatar";
@@ -10,13 +10,18 @@ import { Logo } from "./Logo";
 type Props = {
   lang: Lang;
   onLang: (lang: Lang) => void;
+  characters: readonly Character[];
   playerId: string | null;
   resumePart: number | null;
+  showLanguages: boolean;
+  title: string;
+  logo: boolean;
+  pickerColumns: 2 | 3;
   onPick: (id: string) => void;
   onStart: () => void;
 };
 
-export function SetupScreen({ lang, onLang, playerId, resumePart, onPick, onStart }: Props) {
+export function SetupScreen({ lang, onLang, characters, playerId, resumePart, showLanguages, title, logo, pickerColumns, onPick, onStart }: Props) {
   const text = copy(lang);
 
   return (
@@ -32,15 +37,15 @@ export function SetupScreen({ lang, onLang, playerId, resumePart, onPick, onStar
           <p className="holly" aria-hidden="true">
             🎄 ✨ 🎄
           </p>
-          <LangToggle lang={lang} onChange={onLang} />
+          {showLanguages ? <LangToggle lang={lang} onChange={onLang} /> : <span />}
         </div>
         <h1 className="logo">
-          <Logo size="picker" />
+          {logo ? <Logo size="picker" /> : <span className="cover-wordmark cover-wordmark-small">{title}</span>}
         </h1>
         <p>{text.intro}</p>
       </header>
 
-      <div className="picker-grid solo-grid" role="listbox" aria-label={text.chooseWho}>
+      <div className={pickerColumns === 2 ? "picker-grid cols-2" : "picker-grid solo-grid"} role="listbox" aria-label={text.chooseWho}>
         {characters.map((character) => {
           const selected = playerId === character.id;
           return (
