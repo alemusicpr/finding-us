@@ -1895,3 +1895,84 @@ img {
   height: 56px;
   margin-bottom: calc(10px + env(safe-area-inset-bottom));
 }
+
+/* Family cover only. Victoria's Friends keeps its own full-bleed rules. */
+@media (max-width: 519px) {
+  .phone:not(.game-friends) {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    height: -webkit-fill-available;
+    height: 100dvh;
+    max-height: -webkit-fill-available;
+    max-height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-sizing: border-box;
+  }
+}
+
+.phone:not(.game-friends) .cover-art {
+  object-fit: cover;
+  object-position: center 42%;
+}
+
+.phone:not(.game-friends) .cover-scrim {
+  background:
+    linear-gradient(to bottom, rgba(90, 8, 16, 0.5), rgba(90, 8, 16, 0.05) 14%, transparent 26%),
+    linear-gradient(to top, rgba(70, 12, 18, 0.45), rgba(70, 12, 18, 0.08) 12%, transparent 24%);
+}
+
+.phone:not(.game-friends) .brand-logo-cover {
+  width: min(68%, 250px);
+}
+
+.phone:not(.game-friends) .cover-lang {
+  justify-content: center;
+  margin: 0 auto 8px;
+}
+
+.phone:not(.game-friends) .cover-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 14px calc(8px + env(safe-area-inset-bottom));
+}
+
+.phone:not(.game-friends) .cover-diffs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.phone:not(.game-friends) .cover-diff {
+  min-height: 38px;
+  border: 0;
+  border-radius: 14px;
+  padding: 6px 4px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.phone:not(.game-friends) .cover-diff-easy {
+  background: var(--red);
+  color: var(--snow);
+}
+
+.phone:not(.game-friends) .cover-diff-medium {
+  background: var(--pine);
+  color: var(--snow);
+}
+
+.phone:not(.game-friends) .cover-diff-hard {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.phone:not(.game-friends) .cover-diff.is-on {
+  box-shadow: inset 0 0 0 3px #fff8f0;
+}

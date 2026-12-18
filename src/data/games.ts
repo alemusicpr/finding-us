@@ -47,7 +47,7 @@ export const familyGame: GameConfig = {
   description: "El juego de memoria de Navidad de nuestra familia.",
   languages: ["es", "en"],
   characters,
-  cover: "/cover.webp?v=13",
+  cover: "/cover.webp?v=15",
   logo: true,
   difficulties: true,
   pickerColumns: 3,
@@ -61,7 +61,7 @@ export const familyGame: GameConfig = {
   manifest: "/manifest.webmanifest",
   serviceWorker: "/sw.js",
   scope: "/",
-  shell: ["/", "/manifest.webmanifest", "/cover.webp?v=13", "/logo.webp", ...ICONS, ...characters.map((character) => character.image)],
+  shell: ["/", "/manifest.webmanifest", "/cover.webp?v=15", "/logo.webp", ...ICONS, ...characters.map((character) => character.image)],
 };
 
 export const friendsGame: GameConfig = {

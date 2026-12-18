@@ -23,6 +23,7 @@ export function Game({ game = familyGame }: { game?: GameConfig }) {
   const [lang, setLang] = useState<Lang>(onlyLang ?? "es");
   const [hydrated, setHydrated] = useState(false);
   const [resumePart, setResumePart] = useState<number | null>(null);
+  const [coverDifficulty, setCoverDifficulty] = useState<Difficulty | null>(null);
   const langTouched = useRef(false);
 
   useEffect(() => {
@@ -84,8 +85,13 @@ export function Game({ game = familyGame }: { game?: GameConfig }) {
       setPlaying(true);
       return;
     }
-    if (game.difficulties) setScreen("difficulty");
-    else deal("single");
+    if (game.difficulties) {
+      if (coverDifficulty && coverDifficulty !== "single") {
+        deal(coverDifficulty);
+        return;
+      }
+      setScreen("difficulty");
+    } else deal("single");
   }
 
   function playAgain() {
@@ -113,6 +119,9 @@ export function Game({ game = familyGame }: { game?: GameConfig }) {
           title={game.title}
           tagline={game.tagline}
           logo={game.logo}
+          difficulties={game.difficulties}
+          difficulty={coverDifficulty}
+          onDifficulty={setCoverDifficulty}
         />
       ) : screen === "difficulty" && !playing && player && game.difficulties ? (
         <DifficultyScreen lang={lang} onLang={chooseLang} onChoose={deal} onBack={() => setScreen("pick")} />
