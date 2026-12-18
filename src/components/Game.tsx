@@ -97,7 +97,7 @@ export function Game({ game = familyGame }: { game?: GameConfig }) {
   const showLanguages = game.languages.length > 1;
 
   return (
-    <div className="phone">
+    <div className={game.id === "friends" ? "phone game-friends" : "phone"}>
       <Snow />
       <div className="rotate-guard" role="status">
         <p className="guard-title">{copy(lang).turnPhone}</p>

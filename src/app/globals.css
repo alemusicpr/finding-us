@@ -1845,3 +1845,25 @@ img {
     display: none;
   }
 }
+
+/* Victoria's Friends cover fills the phone edge to edge. Portraits stay uncropped. */
+.phone.game-friends .cover-art {
+  object-fit: cover;
+  object-position: center center;
+}
+
+.phone.game-friends .cover-scrim {
+  background:
+    linear-gradient(to bottom, rgba(62, 6, 16, 0.62), rgba(62, 6, 16, 0.12) 18%, transparent 32%),
+    linear-gradient(to top, rgba(42, 6, 12, 0.72), rgba(42, 6, 12, 0.2) 16%, transparent 34%);
+}
+
+.phone.game-friends .avatar,
+.phone.game-friends .clip img {
+  object-fit: contain;
+  object-position: center center;
+  width: 86%;
+  height: 86%;
+  left: 7%;
+  top: 7%;
+}

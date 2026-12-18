@@ -71,7 +71,7 @@ export const friendsGame: GameConfig = {
   description: "Victoria's Friends, a Christmas memory game.",
   languages: ["en"],
   characters: friendCharacters,
-  cover: "/victorias-friends/cover.webp?v=1",
+  cover: "/victorias-friends/cover.webp?v=2",
   logo: false,
   difficulties: false,
   pickerColumns: 2,
@@ -88,7 +88,7 @@ export const friendsGame: GameConfig = {
   shell: [
     "/victorias-friends",
     "/victorias-friends/manifest.webmanifest",
-    "/victorias-friends/cover.webp?v=1",
+    "/victorias-friends/cover.webp?v=2",
     ...ICONS,
     ...friendCharacters.map((character) => character.image),
   ],
