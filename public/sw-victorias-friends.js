@@ -1,9 +1,9 @@
-const CACHE = "victorias-friends-v1";
+const CACHE = "victorias-friends-v2";
 
 const SHELL = [
   "/victorias-friends",
   "/victorias-friends/manifest.webmanifest",
-  "/cover.webp?v=13",
+  "/victorias-friends/cover.webp?v=1",
   "/apple-touch-icon.png?v=13",
   "/favicon-32.png?v=13",
   "/icons/icon-192.png?v=13",
@@ -11,9 +11,9 @@ const SHELL = [
   "/icons/icon-512-maskable.png?v=13",
   "/icons/icon-1024.png?v=13",
   "/characters/victoria.webp?v=7",
-  "/characters/friend-1.webp",
-  "/characters/friend-2.webp",
-  "/characters/friend-3.webp",
+  "/characters/jahselin.webp?v=1",
+  "/characters/michael.webp?v=1",
+  "/characters/cynthia.webp?v=1",
 ];
 
 self.addEventListener("install", (event) => {
