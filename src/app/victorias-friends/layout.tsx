@@ -1,9 +1,32 @@
 import type { Metadata } from "next";
 
+const site = "https://finding-us.vercel.app";
+const ogImage = {
+  url: `${site}/og/victorias-friends-og.jpg`,
+  width: 1280,
+  height: 720,
+  alt: "Victoria in a Santa hat holding a Christmas gift. A special Christmas gift for you from Victoria.",
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(site),
   title: "Victoria's Friends",
   description: "Victoria's Friends, a Christmas memory game.",
   applicationName: "Victoria's Friends",
+  openGraph: {
+    title: "Victoria's Friends",
+    description: "A special Christmas gift for you from Victoria 🎄",
+    url: `${site}/victorias-friends`,
+    siteName: "Victoria's Friends",
+    type: "website",
+    images: [ogImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Victoria's Friends",
+    description: "A special Christmas gift for you from Victoria 🎄",
+    images: [ogImage],
+  },
   manifest: "/victorias-friends/manifest.webmanifest",
   appleWebApp: {
     capable: true,
