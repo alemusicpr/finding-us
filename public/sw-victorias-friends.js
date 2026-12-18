@@ -1,4 +1,4 @@
-const CACHE = "victorias-friends-v4";
+const CACHE = "victorias-friends-v5";
 
 const SHELL = [
   "/victorias-friends",

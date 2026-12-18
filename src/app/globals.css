@@ -1846,10 +1846,28 @@ img {
   }
 }
 
-/* Victoria's Friends cover fills the phone edge to edge. Portraits stay uncropped. */
+/* Victoria's Friends only. The family phone keeps its own size and crop. */
+@media (max-width: 519px) {
+  .phone.game-friends {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    height: -webkit-fill-available;
+    height: 100dvh;
+    max-height: -webkit-fill-available;
+    max-height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-sizing: border-box;
+  }
+}
+
 .phone.game-friends .cover-art {
   object-fit: cover;
-  object-position: center center;
+  object-position: center bottom;
 }
 
 .phone.game-friends .cover-scrim {
@@ -1860,10 +1878,20 @@ img {
 
 .phone.game-friends .avatar,
 .phone.game-friends .clip img {
-  object-fit: contain;
-  object-position: center center;
-  width: 86%;
-  height: 86%;
-  left: 7%;
-  top: 7%;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.phone.game-friends .solo-actions {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+
+.phone.game-friends .hint {
+  flex-basis: 56px;
+  height: 56px;
+  margin-bottom: calc(10px + env(safe-area-inset-bottom));
 }
