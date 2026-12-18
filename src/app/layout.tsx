@@ -8,10 +8,32 @@ const fredoka = Fredoka({
   display: "swap",
 });
 
+const site = "https://finding-us.vercel.app";
+const ogImage = {
+  url: `${site}/og/finding-us-og.jpg`,
+  width: 1280,
+  height: 720,
+  alt: "The family in Santa hats with their dog and bearded dragon, and Victoria holding a gift. Finding Us, a special Christmas gift for you.",
+};
+
 export const metadata: Metadata = {
   title: "Finding Us",
-  description: "El juego de memoria de Navidad de nuestra familia.",
+  description: "A special Christmas gift for you 🎄",
   applicationName: "Finding Us",
+  openGraph: {
+    title: "Finding Us",
+    description: "A special Christmas gift for you 🎄",
+    url: `${site}/`,
+    siteName: "Finding Us",
+    type: "website",
+    images: [ogImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Finding Us",
+    description: "A special Christmas gift for you 🎄",
+    images: [ogImage],
+  },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
