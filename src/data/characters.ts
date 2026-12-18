@@ -72,7 +72,7 @@ export const characters: readonly Character[] = roster.map((person, index) => {
 
 const friendRoster = [
   { id: "victoria", name: "Victoria", image: "/characters/victoria.webp?v=7", color: "#D7263D", ink: "#FFFFFF", mark: "Vi" },
-  { id: "jahselin", name: "Jahselin", image: "/characters/jahselin.webp?v=1", color: "#1B9E4B", ink: "#FFFFFF", mark: "Ja" },
+  { id: "jahselin", name: "Jahselin", image: "/characters/jahselin.webp?v=2", color: "#1B9E4B", ink: "#FFFFFF", mark: "Ja" },
   { id: "michael", name: "Michael", image: "/characters/michael.webp?v=1", color: "#8E1B2E", ink: "#FFFFFF", mark: "Mi" },
   { id: "cynthia", name: "Cynthia", image: "/characters/cynthia.webp?v=1", color: "#E63946", ink: "#FFFFFF", mark: "Cy" },
 ] as const;

@@ -1,9 +1,9 @@
-const CACHE = "victorias-friends-v5";
+const CACHE = "victorias-friends-v6";
 
 const SHELL = [
   "/victorias-friends",
   "/victorias-friends/manifest.webmanifest",
-  "/victorias-friends/cover.webp?v=2",
+  "/victorias-friends/cover.webp?v=3",
   "/apple-touch-icon.png?v=13",
   "/favicon-32.png?v=13",
   "/icons/icon-192.png?v=13",
@@ -11,7 +11,7 @@ const SHELL = [
   "/icons/icon-512-maskable.png?v=13",
   "/icons/icon-1024.png?v=13",
   "/characters/victoria.webp?v=7",
-  "/characters/jahselin.webp?v=1",
+  "/characters/jahselin.webp?v=2",
   "/characters/michael.webp?v=1",
   "/characters/cynthia.webp?v=1",
 ];
