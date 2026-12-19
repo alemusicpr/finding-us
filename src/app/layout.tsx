@@ -10,10 +10,10 @@ const fredoka = Fredoka({
 
 const site = "https://finding-us.vercel.app";
 const ogImage = {
-  url: `${site}/og/finding-us-og.jpg`,
-  width: 1280,
-  height: 720,
-  alt: "The family in Santa hats with their dog and bearded dragon, and Victoria holding a gift. Finding Us, a special Christmas gift for you.",
+  url: `${site}/og/finding-us-og.jpg?v=4`,
+  width: 1200,
+  height: 630,
+  alt: "Un Regalo Especial de Navidad para ti de Ale, Tulia y Victoria",
 };
 
 export const metadata: Metadata = {
