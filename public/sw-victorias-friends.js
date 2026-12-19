@@ -1,9 +1,10 @@
-const CACHE = "victorias-friends-v6";
+const CACHE = "victorias-friends-v7";
 
 const SHELL = [
   "/victorias-friends",
   "/victorias-friends/manifest.webmanifest",
   "/victorias-friends/cover.webp?v=3",
+  "/audio/jingle-bells.mp3",
   "/apple-touch-icon.png?v=13",
   "/favicon-32.png?v=13",
   "/icons/icon-192.png?v=13",

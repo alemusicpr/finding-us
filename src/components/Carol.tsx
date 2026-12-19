@@ -4,10 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/i18n";
 import { copy } from "@/lib/i18n";
 
-const MUTE_KEY = "finding-us.muted";
 const SRC = "/audio/jingle-bells.mp3";
 
-export function Carol({ lang }: { lang: Lang }) {
+export function Carol({ lang, storageKey = "finding-us.muted" }: { lang: Lang; storageKey?: string }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const mutedRef = useRef(false);
   const [muted, setMuted] = useState(false);
@@ -16,7 +15,7 @@ export function Carol({ lang }: { lang: Lang }) {
   useEffect(() => {
     let stored = false;
     try {
-      stored = localStorage.getItem(MUTE_KEY) === "1";
+      stored = localStorage.getItem(storageKey) === "1";
     } catch {
       stored = false;
     }
@@ -69,14 +68,14 @@ export function Carol({ lang }: { lang: Lang }) {
       audio.load();
       audioRef.current = null;
     };
-  }, []);
+  }, [storageKey]);
 
   function toggle() {
     const next = !mutedRef.current;
     mutedRef.current = next;
     setMuted(next);
     try {
-      localStorage.setItem(MUTE_KEY, next ? "1" : "0");
+      localStorage.setItem(storageKey, next ? "1" : "0");
     } catch {
       /* Private mode can block storage. */
     }

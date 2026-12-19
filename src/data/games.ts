@@ -89,6 +89,7 @@ export const friendsGame: GameConfig = {
     "/victorias-friends",
     "/victorias-friends/manifest.webmanifest",
     "/victorias-friends/cover.webp?v=3",
+    "/audio/jingle-bells.mp3",
     ...ICONS,
     ...friendCharacters.map((character) => character.image),
   ],

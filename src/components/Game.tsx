@@ -109,7 +109,7 @@ export function Game({ game = familyGame }: { game?: GameConfig }) {
   const showLanguages = game.languages.length > 1;
 
   return (
-    <div className={game.id === "friends" ? "phone game-friends" : "phone has-sound"}>
+    <div className={game.id === "friends" ? "phone game-friends has-sound" : "phone has-sound"}>
       <Snow />
       <div className="rotate-guard" role="status">
         <p className="guard-title">{copy(lang).turnPhone}</p>
@@ -131,7 +131,7 @@ export function Game({ game = familyGame }: { game?: GameConfig }) {
           difficulties={game.difficulties}
           difficulty={coverDifficulty}
           onDifficulty={setCoverDifficulty}
-          showMusicCredit={game.id === "family"}
+          showMusicCredit
         />
       ) : screen === "difficulty" && !playing && player && game.difficulties ? (
         <DifficultyScreen
@@ -196,7 +196,7 @@ export function Game({ game = familyGame }: { game?: GameConfig }) {
           }}
         />
       )}
-      {game.id === "family" ? <Carol lang={lang} /> : null}
+      <Carol lang={lang} storageKey={game.id === "friends" ? "victorias-friends.muted" : "finding-us.muted"} />
       <Pwa lang={lang} game={game} />
     </div>
   );

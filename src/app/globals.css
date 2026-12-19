@@ -1865,15 +1865,26 @@ img {
   }
 }
 
+.phone.game-friends .cover {
+  background: #e4c7ae;
+}
+
 .phone.game-friends .cover-art {
+  top: 0;
+  right: 0;
+  bottom: auto;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 78px);
   object-fit: cover;
   object-position: center bottom;
 }
 
 .phone.game-friends .cover-scrim {
+  bottom: 78px;
   background:
     linear-gradient(to bottom, rgba(62, 6, 16, 0.62), rgba(62, 6, 16, 0.12) 18%, transparent 32%),
-    linear-gradient(to top, rgba(42, 6, 12, 0.72), rgba(42, 6, 12, 0.2) 16%, transparent 34%);
+    linear-gradient(to top, rgba(42, 6, 12, 0.28), rgba(42, 6, 12, 0.05) 12%, transparent 22%);
 }
 
 .phone.game-friends .avatar,
@@ -1894,6 +1905,31 @@ img {
   flex-basis: 56px;
   height: 56px;
   margin-bottom: calc(10px + env(safe-area-inset-bottom));
+}
+
+/* Room for the speaker button and the music credit. Family cover rules stay separate. */
+.phone.game-friends.has-sound .cover-copy {
+  padding-right: 58px;
+  padding-left: 58px;
+}
+
+.phone.game-friends.has-sound .solo-hero .cover-wordmark {
+  padding-right: 28px;
+  padding-left: 28px;
+}
+
+.phone.game-friends .cover-actions {
+  padding-bottom: calc(6px + env(safe-area-inset-bottom));
+}
+
+.phone.game-friends .cover-note {
+  margin: 4px 2px 0;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  color: #4a2c22;
+  text-shadow: none;
 }
 
 /* Family cover only. Victoria's Friends keeps its own full-bleed rules. */
