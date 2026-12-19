@@ -70,6 +70,10 @@ type Copy = {
   restartPart: string;
   restartAll: string;
   cancel: string;
+  chooseLevelFirst: string;
+  muteMusic: string;
+  unmuteMusic: string;
+  musicCredit: string;
 };
 
 const es: Copy = {
@@ -120,6 +124,10 @@ const es: Copy = {
   restartPart: "Reiniciar esta parte",
   restartAll: "Empezar todo de nuevo",
   cancel: "Cancelar",
+  chooseLevelFirst: "Escoge un nivel primero",
+  muteMusic: "Silenciar música",
+  unmuteMusic: "Activar música",
+  musicCredit: "\"Jingle Bells\" by Kevin MacLeod (incompetech.com), CC BY 3.0",
 };
 
 const en: Copy = {
@@ -170,6 +178,10 @@ const en: Copy = {
   restartPart: "Restart this part",
   restartAll: "Start the whole game over",
   cancel: "Cancel",
+  chooseLevelFirst: "Choose a level first",
+  muteMusic: "Mute music",
+  unmuteMusic: "Unmute music",
+  musicCredit: "\"Jingle Bells\" by Kevin MacLeod (incompetech.com), CC BY 3.0",
 };
 
 export function copy(lang: Lang): Copy {

@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { familyGame, type GameConfig } from "@/data/games";
+import { canBeginPlay, canLeaveCover, isPlayLevel } from "@/lib/begin";
 import { mulberry32, randomSeed } from "@/lib/game";
 import { loadLang, saveLang, copy, type Lang } from "@/lib/i18n";
 import { loadPlayer, savePlayer } from "@/lib/players";
 import { clearRun, createRun, createSingleRun, loadRun, saveRun, type Difficulty, type RunState } from "@/lib/run";
+import { Carol } from "./Carol";
 import { CoverScreen } from "./CoverScreen";
 import { DifficultyScreen } from "./DifficultyScreen";
 import { PlayScreen } from "./PlayScreen";
@@ -81,29 +83,33 @@ export function Game({ game = familyGame }: { game?: GameConfig }) {
     if (!playerId) return;
     const existing = loadRun(playerId, rosterKey.split(","), game.storage.runs);
     if (existing) {
+      if (game.difficulties && !canBeginPlay(true, playerId, coverDifficulty)) return;
       setRun(existing);
       setPlaying(true);
       return;
     }
+    if (!canBeginPlay(game.difficulties, playerId, coverDifficulty)) return;
     if (game.difficulties) {
-      if (coverDifficulty && coverDifficulty !== "single") {
-        deal(coverDifficulty);
-        return;
-      }
-      setScreen("difficulty");
-    } else deal("single");
+      if (isPlayLevel(coverDifficulty)) deal(coverDifficulty);
+      return;
+    }
+    deal("single");
   }
 
   function playAgain() {
-    if (!playerId) return;
-    deal(run?.difficulty === "single" ? "single" : (run?.difficulty ?? "easy"));
+    if (!playerId || !run) return;
+    if (!game.difficulties) {
+      deal("single");
+      return;
+    }
+    if (isPlayLevel(run.difficulty)) deal(run.difficulty);
   }
 
   const player = playerId ? game.characters.find((character) => character.id === playerId) ?? null : null;
   const showLanguages = game.languages.length > 1;
 
   return (
-    <div className={game.id === "friends" ? "phone game-friends" : "phone"}>
+    <div className={game.id === "friends" ? "phone game-friends" : "phone has-sound"}>
       <Snow />
       <div className="rotate-guard" role="status">
         <p className="guard-title">{copy(lang).turnPhone}</p>
@@ -113,7 +119,10 @@ export function Game({ game = familyGame }: { game?: GameConfig }) {
         <CoverScreen
           lang={lang}
           onLang={chooseLang}
-          onStart={() => setScreen("pick")}
+          onStart={() => {
+            if (!canLeaveCover(game.difficulties, coverDifficulty)) return;
+            setScreen("pick");
+          }}
           cover={game.cover}
           showLanguages={showLanguages}
           title={game.title}
@@ -122,9 +131,18 @@ export function Game({ game = familyGame }: { game?: GameConfig }) {
           difficulties={game.difficulties}
           difficulty={coverDifficulty}
           onDifficulty={setCoverDifficulty}
+          showMusicCredit={game.id === "family"}
         />
       ) : screen === "difficulty" && !playing && player && game.difficulties ? (
-        <DifficultyScreen lang={lang} onLang={chooseLang} onChoose={deal} onBack={() => setScreen("pick")} />
+        <DifficultyScreen
+          lang={lang}
+          onLang={chooseLang}
+          onChoose={(level) => {
+            setCoverDifficulty(level);
+            deal(level);
+          }}
+          onBack={() => setScreen("pick")}
+        />
       ) : !playing || !player || !run ? (
         <SetupScreen
           lang={lang}
@@ -138,6 +156,9 @@ export function Game({ game = familyGame }: { game?: GameConfig }) {
           pickerColumns={game.pickerColumns}
           onPick={setPlayerId}
           onStart={start}
+          requireLevel={game.difficulties}
+          level={coverDifficulty}
+          onLevel={setCoverDifficulty}
         />
       ) : (
         <PlayScreen
@@ -161,6 +182,7 @@ export function Game({ game = familyGame }: { game?: GameConfig }) {
             if (playerId) clearRun(playerId, game.storage.runs);
             setRun(null);
             setResumePart(null);
+            setCoverDifficulty(null);
             setPlaying(false);
             setScreen("pick");
           }}
@@ -168,11 +190,13 @@ export function Game({ game = familyGame }: { game?: GameConfig }) {
             if (playerId) clearRun(playerId, game.storage.runs);
             setRun(null);
             setResumePart(null);
+            setCoverDifficulty(null);
             setPlaying(false);
             setScreen("difficulty");
           }}
         />
       )}
+      {game.id === "family" ? <Carol lang={lang} /> : null}
       <Pwa lang={lang} game={game} />
     </div>
   );

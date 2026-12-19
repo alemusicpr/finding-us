@@ -1,6 +1,11 @@
+"use client";
+
+import { useState } from "react";
+import { canLeaveCover, type PlayLevel } from "@/lib/begin";
 import type { Lang } from "@/lib/i18n";
 import { copy } from "@/lib/i18n";
 import type { Difficulty } from "@/lib/run";
+import { LevelPicks } from "./LevelPicks";
 import { Logo } from "./Logo";
 
 type Props = {
@@ -15,14 +20,10 @@ type Props = {
   /** Family cover offers Easy, Medium, and Hard in the snow. */
   difficulties?: boolean;
   difficulty?: Difficulty | null;
-  onDifficulty?: (difficulty: Difficulty) => void;
+  onDifficulty?: (difficulty: PlayLevel) => void;
+  /** Family cover credits the background music. */
+  showMusicCredit?: boolean;
 };
-
-const COVER_LEVELS: { id: Exclude<Difficulty, "single">; tone: string }[] = [
-  { id: "easy", tone: "easy" },
-  { id: "medium", tone: "medium" },
-  { id: "hard", tone: "hard" },
-];
 
 export function CoverScreen({
   lang,
@@ -36,9 +37,25 @@ export function CoverScreen({
   difficulties = false,
   difficulty = null,
   onDifficulty,
+  showMusicCredit = false,
 }: Props) {
   const text = copy(lang);
-  const levelName = { easy: text.easy, medium: text.medium, hard: text.hard };
+  const ready = canLeaveCover(difficulties, difficulty);
+  const [askLevel, setAskLevel] = useState(false);
+
+  function chooseLevel(level: PlayLevel) {
+    setAskLevel(false);
+    onDifficulty?.(level);
+  }
+
+  function pressStart() {
+    if (!ready) {
+      setAskLevel(true);
+      return;
+    }
+    onStart();
+  }
+
   return (
     <section className="cover">
       {/* Decorative family illustration. The title is the heading beside it. */}
@@ -63,23 +80,16 @@ export function CoverScreen({
       </header>
       <div className="cover-actions safe-bottom">
         {difficulties ? (
-          <div className="cover-diffs" role="group" aria-label={text.difficultyTitle}>
-            {COVER_LEVELS.map((level) => (
-              <button
-                key={level.id}
-                type="button"
-                className={`cover-diff cover-diff-${level.tone}${difficulty === level.id ? " is-on" : ""}`}
-                aria-pressed={difficulty === level.id}
-                onClick={() => onDifficulty?.(level.id)}
-              >
-                {levelName[level.id]}
-              </button>
-            ))}
-          </div>
+          <LevelPicks lang={lang} difficulty={difficulty} nudge={askLevel && !ready} onDifficulty={chooseLevel} />
         ) : null}
-        <button type="button" className="play" onClick={onStart}>
+        <button type="button" className={`play${ready ? "" : " is-waiting"}`} onClick={pressStart}>
           {text.start}
         </button>
+        {showMusicCredit || (askLevel && !ready) ? (
+          <p className={`cover-note${askLevel && !ready ? " is-hint" : ""}`} role={askLevel && !ready ? "status" : undefined}>
+            {askLevel && !ready ? text.chooseLevelFirst : text.musicCredit}
+          </p>
+        ) : null}
       </div>
     </section>
   );

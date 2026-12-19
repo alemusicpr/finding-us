@@ -1,4 +1,4 @@
-const CACHE = "finding-us-v16";
+const CACHE = "finding-us-v18";
 
 const PORTRAITS = [
   "/characters/victoria.webp?v=7",
@@ -36,8 +36,9 @@ const PORTRAITS = [
 const SHELL = [
   "/",
   "/manifest.webmanifest",
-  "/cover.webp?v=16",
+  "/cover.webp?v=17",
   "/logo.webp",
+  "/audio/jingle-bells.mp3",
   "/apple-touch-icon.png?v=13",
   "/favicon-32.png?v=13",
   "/icons/icon-192.png?v=13",

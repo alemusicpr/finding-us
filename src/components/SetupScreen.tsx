@@ -1,10 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import type { Character } from "@/data/characters";
+import { canBeginPlay, isPlayLevel, type PlayLevel } from "@/lib/begin";
 import type { Lang } from "@/lib/i18n";
 import { copy } from "@/lib/i18n";
+import type { Difficulty } from "@/lib/run";
 import { Avatar } from "./Avatar";
 import { LangToggle } from "./LangToggle";
+import { LevelPicks } from "./LevelPicks";
 import { Logo } from "./Logo";
 
 type Props = {
@@ -19,17 +23,44 @@ type Props = {
   pickerColumns: 2 | 3;
   onPick: (id: string) => void;
   onStart: () => void;
+  /** Family play stays closed until a level from this visit is chosen. */
+  requireLevel?: boolean;
+  level?: Difficulty | null;
+  onLevel?: (level: PlayLevel) => void;
 };
 
-export function SetupScreen({ lang, onLang, characters, playerId, resumePart, showLanguages, title, logo, pickerColumns, onPick, onStart }: Props) {
+export function SetupScreen({
+  lang,
+  onLang,
+  characters,
+  playerId,
+  resumePart,
+  showLanguages,
+  title,
+  logo,
+  pickerColumns,
+  onPick,
+  onStart,
+  requireLevel = false,
+  level = null,
+  onLevel,
+}: Props) {
   const text = copy(lang);
+  const ready = canBeginPlay(requireLevel, playerId, level);
+  const needsLevel = requireLevel && !isPlayLevel(level);
+  const [askLevel, setAskLevel] = useState(false);
 
   return (
     <form
       className="solo"
       onSubmit={(event) => {
         event.preventDefault();
-        if (playerId) onStart();
+        if (!playerId) return;
+        if (!ready) {
+          setAskLevel(true);
+          return;
+        }
+        onStart();
       }}
     >
       <header className="solo-hero safe-top">
@@ -67,7 +98,23 @@ export function SetupScreen({ lang, onLang, characters, playerId, resumePart, sh
       </div>
 
       <div className="solo-actions safe-bottom">
-        <button type="submit" className="play" disabled={!playerId}>
+        {needsLevel ? (
+          <LevelPicks
+            lang={lang}
+            difficulty={level}
+            nudge={askLevel}
+            onDifficulty={(next) => {
+              setAskLevel(false);
+              onLevel?.(next);
+            }}
+          />
+        ) : null}
+        {askLevel && needsLevel ? (
+          <p className="level-hint" role="status">
+            {text.chooseLevelFirst}
+          </p>
+        ) : null}
+        <button type="submit" className={`play${requireLevel && !ready ? " is-waiting" : ""}`} disabled={!playerId}>
           {resumePart ? text.continuePart(resumePart) : text.play}
         </button>
       </div>

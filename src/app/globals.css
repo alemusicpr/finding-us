@@ -1915,9 +1915,21 @@ img {
   }
 }
 
+.phone:not(.game-friends) .cover {
+  background: #630604;
+}
+
+/* Full-bleed. The art has sky above the heads and snow below the shoes, so center keeps both clear of the title and the buttons. */
 .phone:not(.game-friends) .cover-art {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
   object-fit: cover;
-  object-position: center 64%;
+  object-position: center center;
 }
 
 .phone:not(.game-friends) .cover-scrim {
@@ -1982,6 +1994,205 @@ img {
   color: var(--ink);
 }
 
+.phone:not(.game-friends) .cover-diff {
+  position: relative;
+}
+
 .phone:not(.game-friends) .cover-diff.is-on {
-  box-shadow: inset 0 0 0 3px #fff8f0;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 248, 240, 0.92),
+    0 0 0 3px #f5c542,
+    0 0 12px rgba(245, 197, 66, 0.85);
+}
+
+.phone:not(.game-friends) .diff-check {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #0f5132;
+  color: #f5c542;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 0 0 2px #f5c542;
+  pointer-events: none;
+}
+
+.phone:not(.game-friends) .cover-diffs.is-nudge .cover-diff {
+  animation: level-pulse 0.7s ease-in-out 3;
+}
+
+@keyframes level-pulse {
+  0%,
+  100% { box-shadow: 0 0 0 0 rgba(245, 197, 66, 0); }
+  50% { box-shadow: 0 0 0 3px #f5c542, 0 0 12px rgba(245, 197, 66, 0.85); }
+}
+
+.phone:not(.game-friends) .play.is-waiting {
+  background: #5c675f;
+  color: rgba(255, 248, 240, 0.8);
+  box-shadow: none;
+  opacity: 0.72;
+}
+
+.phone:not(.game-friends) .play.is-waiting:active {
+  transform: none;
+  box-shadow: none;
+}
+
+.phone:not(.game-friends) .cover-note {
+  min-height: 2.3em;
+  margin: 1px 4px 0;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: rgba(255, 248, 240, 0.92);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.phone:not(.game-friends) .cover-note.is-hint {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff8f0;
+}
+
+.level-hint {
+  margin: 4px 0 2px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff8f0;
+}
+
+.sound-toggle {
+  position: absolute;
+  z-index: 30;
+  top: calc(8px + env(safe-area-inset-top));
+  right: calc(8px + env(safe-area-inset-right));
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 2px solid #f5c542;
+  border-radius: 50%;
+  background: rgba(15, 81, 50, 0.88);
+  color: #fff8f0;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+.sound-toggle.is-muted {
+  background: rgba(120, 24, 32, 0.9);
+  color: #f5c542;
+}
+
+.sound-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.phone.has-sound .cover-lang {
+  width: calc(100% - 50px);
+  margin-right: 50px;
+  margin-left: 0;
+}
+
+.phone.has-sound .hero-tools {
+  padding-right: 48px;
+}
+
+.phone.has-sound .hud-brand {
+  padding-right: 46px;
+}
+
+.phone.has-sound .win-layer,
+.phone.has-sound .celebrate {
+  padding-top: calc(52px + env(safe-area-inset-top));
+}
+
+/* Chosen person on the family picker. Others dim only once someone is chosen. */
+.phone:not(.game-friends) .solo-grid .pick {
+  position: relative;
+  opacity: 1;
+  filter: none;
+  transition: opacity 180ms ease, filter 180ms ease;
+}
+
+.phone:not(.game-friends) .solo-grid:has(.pick.on) .pick:not(.on) {
+  opacity: 0.55;
+  filter: grayscale(0.35);
+}
+
+.phone:not(.game-friends) .solo-grid .pick.on {
+  z-index: 2;
+  opacity: 1;
+  filter: none;
+}
+
+.phone:not(.game-friends) .solo-grid .pick .avatar-tile {
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.phone:not(.game-friends) .solo-grid .pick.on .avatar-tile {
+  transform: scale(1.08);
+  filter: none;
+  box-shadow: 0 0 0 4px #f5c542, 0 0 18px rgba(245, 197, 66, 0.9);
+}
+
+.phone:not(.game-friends) .solo-grid .pick.on::after {
+  content: "✓";
+  position: absolute;
+  top: -6px;
+  right: -2px;
+  z-index: 3;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f5c542;
+  color: #1a1208;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 28px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+.phone:not(.game-friends) .solo-grid .pick-name {
+  min-height: 1.35em;
+  padding: 1px 8px;
+  border-radius: 999px;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.phone:not(.game-friends) .solo-grid .pick.on .pick-name {
+  background: #f5c542;
+  color: #1a1208;
+  font-weight: 700;
+}
+
+@media (max-width: 360px) {
+  .phone:not(.game-friends) .cover-diff {
+    font-size: 13px;
+    min-height: 34px;
+    padding: 4px 2px;
+  }
+
+  .phone:not(.game-friends) .cover-actions .play {
+    min-height: 40px;
+    font-size: 17px;
+  }
+
+  .phone.has-sound .cover-lang button {
+    min-height: 40px;
+    font-size: 14px;
+    padding: 0 6px;
+  }
 }
