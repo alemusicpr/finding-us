@@ -7,6 +7,7 @@ import type { Lang } from "@/lib/i18n";
 import { copy } from "@/lib/i18n";
 import type { Difficulty } from "@/lib/run";
 import { Avatar } from "./Avatar";
+import { BackButton } from "./BackButton";
 import { LangToggle } from "./LangToggle";
 import { LevelPicks } from "./LevelPicks";
 import { Logo } from "./Logo";
@@ -27,6 +28,7 @@ type Props = {
   requireLevel?: boolean;
   level?: Difficulty | null;
   onLevel?: (level: PlayLevel) => void;
+  onBack?: () => void;
 };
 
 export function SetupScreen({
@@ -44,6 +46,7 @@ export function SetupScreen({
   requireLevel = false,
   level = null,
   onLevel,
+  onBack,
 }: Props) {
   const text = copy(lang);
   const ready = canBeginPlay(requireLevel, playerId, level);
@@ -65,9 +68,11 @@ export function SetupScreen({
     >
       <header className="solo-hero safe-top">
         <div className="hero-tools">
-          <p className="holly" aria-hidden="true">
-            🎄 ✨ 🎄
-          </p>
+          {onBack ? <BackButton label={text.back} onBack={onBack} /> : (
+            <p className="holly" aria-hidden="true">
+              🎄 ✨ 🎄
+            </p>
+          )}
           {showLanguages ? <LangToggle lang={lang} onChange={onLang} /> : <span />}
         </div>
         <h1 className="logo">

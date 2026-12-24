@@ -1,4 +1,4 @@
-const CACHE = "finding-us-v18";
+const CACHE = "finding-us-v19";
 
 const PORTRAITS = [
   "/characters/victoria.webp?v=7",

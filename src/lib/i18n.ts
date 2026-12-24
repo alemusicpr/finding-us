@@ -25,7 +25,11 @@ export function saveLang(lang: Lang, key = LANG_STORAGE_KEY) {
 type Copy = {
   merryFamily: string;
   start: string;
+  startCover: string;
   language: string;
+  languageTitle: string;
+  languageTitleAlt: string;
+  back: string;
   turnPhone: string;
   turnPhoneDetail: string;
   intro: string;
@@ -79,7 +83,11 @@ type Copy = {
 const es: Copy = {
   merryFamily: "¡Feliz Navidad, familia! 🎄",
   start: "Empezar a jugar",
+  startCover: "Comenzar",
   language: "Idioma",
+  languageTitle: "¿En qué idioma quieres jugar?",
+  languageTitleAlt: "Which language?",
+  back: "Atrás",
   turnPhone: "Gira el teléfono",
   turnPhoneDetail: "Finding Us se juega en vertical.",
   intro: "Escoge quién eres.",
@@ -133,7 +141,11 @@ const es: Copy = {
 const en: Copy = {
   merryFamily: "Merry Christmas, family! 🎄",
   start: "Start playing",
+  startCover: "Start",
   language: "Language",
+  languageTitle: "Which language?",
+  languageTitleAlt: "¿En qué idioma quieres jugar?",
+  back: "Back",
   turnPhone: "Turn your phone",
   turnPhoneDetail: "Finding Us is played upright.",
   intro: "Choose who you are.",

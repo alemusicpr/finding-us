@@ -23,6 +23,8 @@ type Props = {
   onDifficulty?: (difficulty: PlayLevel) => void;
   /** Family cover credits the background music. */
   showMusicCredit?: boolean;
+  /** Family cover is only the start button. Language and level come on the next screens. */
+  simpleStart?: boolean;
 };
 
 export function CoverScreen({
@@ -38,9 +40,10 @@ export function CoverScreen({
   difficulty = null,
   onDifficulty,
   showMusicCredit = false,
+  simpleStart = false,
 }: Props) {
   const text = copy(lang);
-  const ready = canLeaveCover(difficulties, difficulty);
+  const ready = simpleStart || canLeaveCover(difficulties, difficulty);
   const [askLevel, setAskLevel] = useState(false);
 
   function chooseLevel(level: PlayLevel) {
@@ -63,7 +66,7 @@ export function CoverScreen({
       <img className="cover-art" src={cover} alt="" />
       <div className="cover-scrim" />
       <header className="cover-copy safe-top">
-        {showLanguages ? (
+        {showLanguages && !simpleStart ? (
           <div className="lang-pick cover-lang" role="group" aria-label={text.language}>
             <button type="button" aria-pressed={lang === "es"} className={lang === "es" ? "on" : ""} onClick={() => onLang("es")}>
               🇪🇸 Español
@@ -79,13 +82,13 @@ export function CoverScreen({
         <p>{tagline || text.merryFamily}</p>
       </header>
       <div className="cover-actions safe-bottom">
-        {difficulties ? (
+        {difficulties && !simpleStart ? (
           <LevelPicks lang={lang} difficulty={difficulty} nudge={askLevel && !ready} onDifficulty={chooseLevel} />
         ) : null}
         <button type="button" className={`play${ready ? "" : " is-waiting"}`} onClick={pressStart}>
-          {text.start}
+          {simpleStart ? copy("es").startCover : text.start}
         </button>
-        {showMusicCredit || (askLevel && !ready) ? (
+        {showMusicCredit || (askLevel && !ready && !simpleStart) ? (
           <p className={`cover-note${askLevel && !ready ? " is-hint" : ""}`} role={askLevel && !ready ? "status" : undefined}>
             {askLevel && !ready ? text.chooseLevelFirst : text.musicCredit}
           </p>

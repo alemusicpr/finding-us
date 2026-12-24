@@ -899,6 +899,7 @@ img {
 .solo-grid {
   --cols: 3;
   flex: 1;
+  min-height: 0;
   display: grid;
   /* Six tracks draw three equal columns and let a short last row sit in the center. */
   grid-template-columns: repeat(6, 1fr);
@@ -1657,6 +1658,96 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.back-arrow {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 2px solid #f5c542;
+  border-radius: 50%;
+  background: rgba(15, 81, 50, 0.88);
+  color: #fff8f0;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  flex: none;
+}
+
+.back-arrow-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.language-screen .solo-hero p {
+  margin-left: 8px;
+  margin-right: 8px;
+}
+
+.language-question {
+  margin: 10px 8px 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff8f0;
+}
+
+.language-question-alt {
+  margin: 4px 8px 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #f5c542;
+}
+
+.language-choices {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 12px 8px calc(18px + env(safe-area-inset-bottom));
+}
+
+.language-choice {
+  width: 100%;
+  min-height: 84px;
+  border: 0;
+  border-radius: 22px;
+  padding: 12px 16px;
+  background: var(--red);
+  color: var(--snow);
+  font-size: 28px;
+  font-weight: 700;
+  box-shadow: 0 5px 0 var(--red-deep);
+}
+
+.language-choice-en {
+  background: var(--pine);
+  box-shadow: 0 5px 0 #0b3d2e;
+}
+
+.language-choice:active {
+  transform: translateY(2px);
+  box-shadow: 0 3px 0 var(--red-deep);
+}
+
+.language-choice-en:active {
+  box-shadow: 0 3px 0 #0b3d2e;
+}
+
+.phone:not(.game-friends) .language-screen .hero-tools,
+.phone:not(.game-friends) .difficulty .hero-tools,
+.phone:not(.game-friends) .solo .hero-tools {
+  padding-right: 48px;
+  min-height: 42px;
+}
+
+.phone:not(.game-friends) .cover-actions .play {
+  min-height: 52px;
+  font-size: 22px;
 }
 
 .continue-btn {
